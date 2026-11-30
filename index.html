@@ -6,6 +6,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500&family=Manrope:wght@300;500;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5e1c26">
+<meta name="description" content="Sillia - عطرك في كل أثر. عطور مختارة من دور متعددة: نيش، ديزاينر، بدائل، وبخور.">
+<meta property="og:title" content="Sillia - عطرك في كل أثر">
+<meta property="og:description" content="مجموعة عطور مختارة من دور متعددة لتختار بهدوء وثقة.">
+<meta property="og:type" content="website">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Sillia - عطرك في كل أثر</title>
@@ -319,7 +323,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:32px 22px;bor
     <div class="fgroup">
       <div class="flabel">معلومات المستلم</div>
       <label>الاسم الكامل<input name="name" required></label>
-      <label>رقم الهاتف<input name="phone" type="tel" required></label>
+      <label>رقم الهاتف<input name="phone" type="tel" required placeholder="09xxxxxxxx"></label>
     </div>
     <div class="fgroup">
       <div class="flabel">موقع التوصيل</div>
@@ -380,6 +384,8 @@ const BANK_INFO = {
   iban: "LY13005082082022656800014"
 };
 
+// يُفضّل ربط هذا الرابط بـ Function/Worker خلفي قبل النشر لإخفاء توكن البوت من المتصفح
+const ORDER_WEBHOOK_URL = "";
 const TELEGRAM_BOT_TOKEN = "9278431244:AAFNj-uaikkqpScX1v_7MMhLR76JCr-P0dg";
 const TELEGRAM_CHAT_ID = "1899607232";
 const CART_STORAGE_KEY = "sillia_cart_v1";
@@ -593,7 +599,6 @@ renderTabs();
 renderCat();
 renderFeatured();
 
-// مزامنة العطور مباشرة من مجموعة perfumes في Firestore
 onSnapshot(query(collection(db, "perfumes")), snap => {
   items = snap.docs.map(d => {
     const data = d.data();
@@ -794,7 +799,7 @@ $("waHeaderBtn").addEventListener("click", () => {
   } else {
     const keys = Object.keys(cart).filter(k => cart[k] > 0);
     if(keys.length){
-      lines.push("المنتجات في سلسلتي الحالية:");
+      lines.push("المنتجات في سلتي الحالية:");
       keys.forEach(k => {
         const it = findItemByKey(k);
         if(it) lines.push(`- ${it.name} × ${cart[k]}`);
@@ -847,7 +852,7 @@ function buildWhatsAppLink(order){
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-async function notifyTelegramNewOrder(order, payLabel){
+async function notifyOrderAlert(order, payLabel){
   const itemsLines = order.items.map(it => `• ${it.name} × ${it.qty} (${it.price * it.qty} د.ل)`).join("\n");
   const mapLine = order.customer.mapUrl ? `\n🗺️ الخريطة: ${order.customer.mapUrl}` : "";
   const text = [
@@ -865,6 +870,20 @@ async function notifyTelegramNewOrder(order, payLabel){
     `الإجمالي: *${order.total} د.ل* (${order.count} قطعة)`
   ].join("\n");
 
+  if(ORDER_WEBHOOK_URL){
+    try {
+      const res = await fetch(ORDER_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order, payLabel, text })
+      });
+      if(res.ok) return;
+    } catch (err) {
+      console.warn("تعذر إرسال التنبيه عبر Webhook:", err);
+    }
+  }
+
+  if(!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
   const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
   try {
     const res = await fetch(endpoint, {
@@ -900,19 +919,25 @@ $("orderForm").addEventListener("submit", async e => {
     return;
   }
 
+  const f = new FormData(e.target);
+  const phone = String(f.get("phone") || "").trim();
+  const digitsOnly = phone.replace(/\D/g, "");
+  if(digitsOnly.length < 9){
+    $("orderErr").textContent = "يرجى إدخال رقم هاتف صحيح مكون من 9 أرقام على الأقل.";
+    return;
+  }
+
   const btn = $("submitOrderBtn");
   btn.disabled = true;
   btn.textContent = "جاري إرسال الطلب...";
 
-  const f = new FormData(e.target);
   const payVal = f.get("pay") === "bank" ? "bank" : "cash";
   const payLabel = payVal === "bank" ? "تحويل مصرفي" : "كاش عند الاستلام";
   const ref = "SIL-" + Date.now().toString(36).toUpperCase().slice(-6);
   const total = cartTotal(), count = cartCount();
   const city = f.get("city");
-  const phone = f.get("phone").trim();
-  const nameVal = f.get("name").trim();
-  const addrVal = f.get("addr").trim();
+  const nameVal = String(f.get("name") || "").trim();
+  const addrVal = String(f.get("addr") || "").trim();
 
   const orderDoc = {
     ref,
@@ -926,7 +951,7 @@ $("orderForm").addEventListener("submit", async e => {
       phone,
       city,
       address: addrVal,
-      mapUrl: (f.get("map") || "").trim()
+      mapUrl: String(f.get("map") || "").trim()
     },
     createdAt: serverTimestamp()
   };
@@ -936,7 +961,7 @@ $("orderForm").addEventListener("submit", async e => {
     try {
       localStorage.setItem("sillia_last_customer", JSON.stringify({ name: nameVal, phone, city, address: addrVal }));
     } catch(_){}
-    await notifyTelegramNewOrder(orderDoc, payLabel);
+    await notifyOrderAlert(orderDoc, payLabel);
     const waUrl = buildWhatsAppLink(orderDoc);
     const bankSummaryHtml = payVal === "bank" ? `
       <div class="done-bank">
