@@ -1119,6 +1119,14 @@ document.addEventListener("click", e => {
     if(b) openProduct(b.textContent);
   }
 });
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("تعذر تسجيل Service Worker:", err);
+    });
+  });
+}
 </script>
 </body>
 </html>
