@@ -385,7 +385,7 @@ const BANK_INFO = {
   iban: "LY13005082082022656800014"
 };
 
-const ORDER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxNg3quE1ZsSFM_am8pYl9ADIpmQaGMJIFm1xREQkUr0_PEUYvLQ3oVEZLO_q4al-Hi/exec";
+const ORDER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyJ4LNlFdmmwzDRffH9UQAEDhMdCOOIJMBKWeeVLShD_B-VeAyfZJBZNbiaUEB0H-xr8w/exec";
 const CART_STORAGE_KEY = "sillia_cart_v1";
 const TAB_STORAGE_KEY = "sillia_store_active_tab";
 const CAT_STORAGE_KEY = "sillia_store_active_cat";
@@ -869,30 +869,20 @@ function buildWhatsAppLink(order){
 
 async function notifyOrderAlert(order, payLabel){
   if(!ORDER_WEBHOOK_URL) return;
-  const itemsLines = order.items.map(it => `• ${it.name} × ${it.qty} (${it.price * it.qty} د.ل)`).join("\n");
-  const mapLine = order.customer.mapUrl ? `\n🗺️ الخريطة: ${order.customer.mapUrl}` : "";
-  const text = [
-    `🛒 *طلب جديد في متجر Sillia*`,
-    `رقم الطلب: \`${order.ref}\``,
-    `الاسم: ${order.customer.name}`,
-    `الهاتف: ${order.customer.phone}`,
-    `المدينة: ${order.customer.city}`,
-    `العنوان: ${order.customer.address}${mapLine}`,
-    `الدفع: ${payLabel}`,
-    ``,
-    `المنتجات:`,
-    itemsLines,
-    ``,
-    `الإجمالي: *${order.total} د.ل* (${order.count} قطعة)`
-  ].join("\n");
 
   try {
-    const res = await fetch(ORDER_WEBHOOK_URL, {
+    await fetch(ORDER_WEBHOOK_URL, {
       method: "POST",
+      mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ order, payLabel, text })
+      body: JSON.stringify({
+        ref: order.ref || "",
+        customerName: order.customer?.name || "",
+        total: order.total || "",
+        city: order.customer?.city || "",
+        payment: payLabel || ""
+      })
     });
-    if(!res.ok) console.warn("استجابة Webhook غير ناجحة:", res.status);
   } catch (err) {
     console.warn("تعذر إرسال التنبيه عبر Webhook:", err);
   }
