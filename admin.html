@@ -262,6 +262,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 22px;bor
             <select name="gender">
               <option value="men">رجالي</option>
               <option value="women">نسائي</option>
+              <option value="unisex">للجنسين</option>
             </select>
           </label>
           <label>لون الزجاجة في المتجر<input name="tone" type="color" value="#b08a4f"></label>
@@ -319,9 +320,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 22px;bor
       <div class="toolbar">
         <input type="search" id="perfumeSearch" placeholder="ابحث باسم العطر، الدار، أو النفحات...">
         <select id="perfumeGenderFilter" aria-label="فلترة حسب الفئة">
-          <option value="all">كل الفئات (رجالي / نسائي)</option>
+          <option value="all">كل الفئات (رجالي / نسائي / للجنسين)</option>
           <option value="men">رجالي فقط</option>
           <option value="women">نسائي فقط</option>
+          <option value="unisex">للجنسين فقط</option>
         </select>
         <select id="perfumeStockFilter" aria-label="فلترة حسب التوفر">
           <option value="all">كل الحالات</option>
@@ -475,12 +477,14 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const getPerfumeImage = p => String(p?.image || p?.imageUrl || "").trim();
 const formatGenderLabel = val => {
   const raw = String(val || "").trim().toLowerCase();
+  if(["unisex", "both", "all", "للجنسين", "مشترك"].includes(raw)) return "للجنسين";
   if(["women", "female", "woman", "نسائي", "نساء", "نسائية"].includes(raw)) return "نسائي";
   if(["men", "male", "man", "رجالي", "رجال", "رجالية"].includes(raw)) return "رجالي";
   return "رجالي";
 };
 const normalizeGenderValue = val => {
   const raw = String(val || "").trim().toLowerCase();
+  if(["unisex", "both", "all", "للجنسين", "مشترك"].includes(raw)) return "unisex";
   if(["women", "female", "woman", "نسائي", "نساء", "نسائية"].includes(raw)) return "women";
   return "men";
 };
