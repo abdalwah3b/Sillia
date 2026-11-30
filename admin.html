@@ -580,18 +580,27 @@ async function triggerInstallPrompt(){
 $("installAppBtn").addEventListener("click", triggerInstallPrompt);
 $("settingsInstallBtn").addEventListener("click", triggerInstallPrompt);
 
-let mainSwReg = null;
+let swRegistration = null;
+
+async function ensureMessagingServiceWorker() {
+  if (!("serviceWorker" in navigator)) return null;
+  if (swRegistration) return swRegistration;
+  swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js", {
+    scope: "./"
+  });
+  await navigator.serviceWorker.ready;
+  return swRegistration;
+}
+
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", async () => {
-    try {
-      mainSwReg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
-    } catch (err) {
+  window.addEventListener("load", () => {
+    ensureMessagingServiceWorker().catch((err) => {
       console.warn("SW registration skipped:", err);
-    }
+    });
   });
 }
 
-function refreshPushBadge(){
+function refreshPushBadge() {
   const badge = $("pushStatusBadge");
   if (!("Notification" in window)) {
     badge.textContent = "غير مدعوم";
@@ -607,11 +616,12 @@ function refreshPushBadge(){
 }
 refreshPushBadge();
 
-async function enablePushNotifications(){
+async function enablePushNotifications() {
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !messaging) {
     showToast("إشعارات الويب غير مدعومة في هذا المتصفح");
     return;
   }
+
   const permission = await Notification.requestPermission();
   refreshPushBadge();
   if (permission !== "granted") {
@@ -620,27 +630,36 @@ async function enablePushNotifications(){
   }
 
   try {
-    const fcmSwReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+    const fcmSwReg = await ensureMessagingServiceWorker();
     if (!VAPID_PUBLIC_KEY) {
       showToast("يرجى ضبط VAPID_PUBLIC_KEY أولاً");
       return;
     }
+
     const token = await getToken(messaging, {
       vapidKey: VAPID_PUBLIC_KEY,
       serviceWorkerRegistration: fcmSwReg
     });
-    if (token && auth.currentUser) {
+
+    if (!token) {
+      showToast("تعذر توليد رمز الجهاز (FCM Token)");
+      return;
+    }
+
+    if (auth.currentUser) {
       await setDoc(doc(db, "admin_devices", auth.currentUser.uid), {
         uid: auth.currentUser.uid,
         email: auth.currentUser.email || "",
         token,
         updatedAt: serverTimestamp()
       }, { merge: true });
-      showToast("تم تفعيل إشعارات الطلبات وحفظ رمز الجهاز");
+      showToast("تم تفعيل إشعارات الطلبات وتحديث رمز الجهاز");
+    } else {
+      showToast("سجّل الدخول أولاً لحفظ رمز الجهاز");
     }
   } catch (err) {
-    console.error(err);
-    showToast("تعذر تسجيل جهاز الإشعارات");
+    console.error("FCM error:", err);
+    showToast("تعذر تسجيل جهاز الإشعارات: " + (err.code || err.message || ""));
   }
 }
 $("enablePushBtn").addEventListener("click", enablePushNotifications);
