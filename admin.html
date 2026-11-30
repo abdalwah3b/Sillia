@@ -460,7 +460,7 @@ const firebaseConfig = {
   appId: "1:646622417573:web:2937ded7d2d22bdd7bf34c"
 };
 
-const VAPID_PUBLIC_KEY = "";
+const VAPID_PUBLIC_KEY = "BP6kW4jqP3iQ0pMDkrhlEt6ZrR3wilOVCHhZgnEyvWvEB87nq62DNQM5yZpeaRuFeGIneT77878MCK-RYAvZjLM";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -622,7 +622,7 @@ async function enablePushNotifications(){
   try {
     const fcmSwReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
     if (!VAPID_PUBLIC_KEY) {
-      showToast("تم منح إذن الإشعارات (أضف VAPID_PUBLIC_KEY لحفظ رمز الجهاز)");
+      showToast("يرجى ضبط VAPID_PUBLIC_KEY أولاً");
       return;
     }
     const token = await getToken(messaging, {
@@ -636,7 +636,7 @@ async function enablePushNotifications(){
         token,
         updatedAt: serverTimestamp()
       }, { merge: true });
-      showToast("تم تفعيل إشعارات الطلبات لهذا الجهاز");
+      showToast("تم تفعيل إشعارات الطلبات وحفظ رمز الجهاز");
     }
   } catch (err) {
     console.error(err);
