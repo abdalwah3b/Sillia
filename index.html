@@ -384,10 +384,7 @@ const BANK_INFO = {
   iban: "LY13005082082022656800014"
 };
 
-// يُفضّل ربط هذا الرابط بـ Function/Worker خلفي قبل النشر لإخفاء توكن البوت من المتصفح
-const ORDER_WEBHOOK_URL = "";
-const TELEGRAM_BOT_TOKEN = "9278431244:AAFNj-uaikkqpScX1v_7MMhLR76JCr-P0dg";
-const TELEGRAM_CHAT_ID = "1899607232";
+const ORDER_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxNg3quE1ZsSFM_am8pYl9ADIpmQaGMJIFm1xREQkUr0_PEUYvLQ3oVEZLO_q4al-Hi/exec";
 const CART_STORAGE_KEY = "sillia_cart_v1";
 const TAB_STORAGE_KEY = "sillia_store_active_tab";
 const CAT_STORAGE_KEY = "sillia_store_active_cat";
@@ -448,10 +445,25 @@ function persistCat(c){
 }
 
 let items = [];
+let featuredIdsOrder = [];
 let activeCat = getSavedCat();
 let currentOpenedPerfume = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function shuffleArray(arr){
+  const copy = arr.slice();
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function refreshFeaturedOrder(){
+  const available = items.filter(i => i.inStock !== false);
+  featuredIdsOrder = shuffleArray(available).map(i => String(i.id));
+}
 
 function findItemByKey(key){
   if(!key) return null;
@@ -565,8 +577,9 @@ function renderCat(){
 }
 
 function renderFeatured(){
-  const available = items.filter(i => i.inStock !== false);
-  const chosen = available.slice(0, 3);
+  const availableMap = new Map(items.filter(i => i.inStock !== false).map(i => [String(i.id), i]));
+  const ordered = featuredIdsOrder.map(id => availableMap.get(id)).filter(Boolean);
+  const chosen = (ordered.length ? ordered : Array.from(availableMap.values())).slice(0, 6);
   $("fday").innerHTML = chosen.length ? chosen.map((i,k) => {
     const tone = i.tone || "#b08a4f";
     return `<article class="card" data-pid="${esc(i.id)}">
@@ -621,6 +634,7 @@ onSnapshot(query(collection(db, "perfumes")), snap => {
       inStock: data.inStock !== false
     };
   });
+  refreshFeaturedOrder();
   pruneUnavailableCartItems();
   renderCat();
   renderFeatured();
@@ -853,6 +867,7 @@ function buildWhatsAppLink(order){
 }
 
 async function notifyOrderAlert(order, payLabel){
+  if(!ORDER_WEBHOOK_URL) return;
   const itemsLines = order.items.map(it => `• ${it.name} × ${it.qty} (${it.price * it.qty} د.ل)`).join("\n");
   const mapLine = order.customer.mapUrl ? `\n🗺️ الخريطة: ${order.customer.mapUrl}` : "";
   const text = [
@@ -870,34 +885,15 @@ async function notifyOrderAlert(order, payLabel){
     `الإجمالي: *${order.total} د.ل* (${order.count} قطعة)`
   ].join("\n");
 
-  if(ORDER_WEBHOOK_URL){
-    try {
-      const res = await fetch(ORDER_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order, payLabel, text })
-      });
-      if(res.ok) return;
-    } catch (err) {
-      console.warn("تعذر إرسال التنبيه عبر Webhook:", err);
-    }
-  }
-
-  if(!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-  const endpoint = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch(ORDER_WEBHOOK_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text,
-        parse_mode: "Markdown"
-      })
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ order, payLabel, text })
     });
-    if(!res.ok) console.warn("استجابة Telegram غير ناجحة:", res.status);
+    if(!res.ok) console.warn("استجابة Webhook غير ناجحة:", res.status);
   } catch (err) {
-    console.warn("تعذر إرسال إشعار Telegram:", err);
+    console.warn("تعذر إرسال التنبيه عبر Webhook:", err);
   }
 }
 
