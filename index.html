@@ -870,20 +870,29 @@ function buildWhatsAppLink(order){
 async function notifyOrderAlert(order, payLabel){
   if(!ORDER_WEBHOOK_URL) return;
 
+  const payload = JSON.stringify({
+    ref: order.ref || "",
+    customerName: order.customer?.name || "",
+    total: order.total || "",
+    city: order.customer?.city || "",
+    payment: payLabel || ""
+  });
+
   try {
     await fetch(ORDER_WEBHOOK_URL, {
       method: "POST",
       mode: "no-cors",
+      keepalive: true,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        ref: order.ref || "",
-        customerName: order.customer?.name || "",
-        total: order.total || "",
-        city: order.customer?.city || "",
-        payment: payLabel || ""
-      })
+      body: payload
     });
   } catch (err) {
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
+        navigator.sendBeacon(ORDER_WEBHOOK_URL, blob);
+      }
+    } catch (_) {}
     console.warn("تعذر إرسال التنبيه عبر Webhook:", err);
   }
 }
