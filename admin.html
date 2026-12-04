@@ -241,10 +241,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 22px;bor
       <div class="section-head">
         <div>
           <h2>إدارة العطور <span class="pill" id="perfumesCountBadge">0</span></h2>
-          <p class="sub">إضافة وتعديل وتصفية عطور النيش والديزاينر والبدائل والبخور · معادلة المكسب: 20% + 15 (باستثناء الديزاينر)</p>
+          <p class="sub">إضافة وتعديل وتصفية عطور النيش والديزاينر والبدائل والبخور · معادلة المكسب: + 20% + 15 (باستثناء الديزاينر)</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="ghost" type="button" id="toggleBulkPriceBtn">تحديث أسعار المجموعة (20% + 15)</button>
+          <button class="ghost" type="button" id="toggleBulkPriceBtn">تحديث أسعار المجموعة (+20% +15)</button>
           <button class="btn" type="button" id="toggleAddFormBtn">+ إضافة عطر جديد</button>
         </div>
       </div>
@@ -253,15 +253,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 22px;bor
         <div class="row" style="margin-bottom:10px">
           <div>
             <b style="color:var(--deep)">تحديث أسعار العطور الحالية دفعة واحدة (باستثناء الديزاينر)</b>
-            <div class="muted">المعادلة الجديدة: (الجملة × 1.20) + 15 د.ل — لا يتم تعديل عطور قسم «ديزاينر».</div>
+            <div class="muted">المعادلة: السعر + 20% + 15 د.ل — لا يتم تعديل عطور قسم «ديزاينر».</div>
           </div>
           <button class="ghost" type="button" id="closeBulkPriceBtn">إغلاق ✕</button>
         </div>
         <div class="row">
           <label style="flex:1;min-width:220px">الأسعار الحالية في قاعدة البيانات تمثل:
             <select id="bulkSourceMode">
-              <option value="old_retail">السعر القديم (المقسوم على 0.6) ← يحوّله إلى جملة × 1.20 + 15</option>
-              <option value="wholesale">سعر الجملة مباشرة ← يحوّله إلى جملة × 1.20 + 15</option>
+              <option value="wholesale" selected>سعر الجملة مباشرة ← يحسبه: الجملة + 20% + 15</option>
+              <option value="old_retail">السعر القديم (المقسوم على 0.6) ← يستخرج الجملة ثم + 20% + 15</option>
             </select>
           </label>
           <button class="btn" type="button" id="runBulkPriceBtn" style="align-self:flex-end">تطبيق وتحديث الآن</button>
@@ -285,8 +285,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 22px;bor
               <option value="bakhoor">بخور</option>
             </select>
           </label>
-          <label>سعر الجملة (د.ل) — يحسب تلقائياً (20% + 15) لغير الديزاينر
-            <input id="wholesalePriceInput" type="number" min="0" step="any" placeholder="مثال: 100">
+          <label>سعر الجملة (د.ل) — يحسب تلقائياً (+20% +15) لغير الديزاينر
+            <input id="wholesalePriceInput" type="number" min="0" step="any" placeholder="مثال: 210">
           </label>
           <label>سعر البيع النهائي (د.ل)
             <input name="price" id="salePriceInput" type="number" min="0" step="1" required>
@@ -512,7 +512,10 @@ const isDesignerCat = cat => {
   const raw = String(cat || "").trim().toLowerCase();
   return raw === "designer" || raw === "ديزاينر";
 };
-const calcProfit20Plus15 = wholesale => Math.round((Number(wholesale) || 0) * 1.20 + 15);
+const calcProfit20Plus15 = baseAmount => {
+  const num = Number(baseAmount) || 0;
+  return Math.round(num + num * 0.20 + 15);
+};
 const formatGenderLabel = val => {
   const raw = String(val || "").trim().toLowerCase();
   if(["unisex", "both", "all", "للجنسين", "مشترك"].includes(raw)) return "للجنسين";
@@ -555,8 +558,8 @@ $("runBulkPriceBtn").addEventListener("click", async () => {
     return;
   }
   const modeText = mode === "wholesale"
-    ? "سعر الجملة مباشرة (الجملة × 1.20 + 15)"
-    : "السعر القديم ÷ 0.6 ثم (الجملة × 1.20 + 15)";
+    ? "سعر الجملة مباشرة (الجملة + 20% + 15)"
+    : "السعر القديم ÷ 0.6 ثم (الجملة + 20% + 15)";
   if(!confirm(`سيتم تحديث أسعار ${targets.length} عطر (باستثناء عطور الديزاينر) بناءً على: ${modeText}. هل تريد المتابعة؟`)) return;
 
   const btn = $("runBulkPriceBtn");
@@ -565,8 +568,8 @@ $("runBulkPriceBtn").addEventListener("click", async () => {
   try {
     await Promise.all(targets.map(p => {
       const currentNum = Number(p.price) || 0;
-      const wholesale = mode === "wholesale" ? currentNum : (currentNum * 0.6);
-      const nextPrice = calcProfit20Plus15(wholesale);
+      const baseValue = mode === "wholesale" ? currentNum : (currentNum * 0.6);
+      const nextPrice = calcProfit20Plus15(baseValue);
       return updateDoc(doc(db, "perfumes", p.id), {
         price: nextPrice,
         updatedAt: serverTimestamp()
