@@ -7,11 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Sillia" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1e2e'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23faf7f1' font-size='34' font-family='sans-serif'%3ES%3C/text%3E%3C/svg%3E" />
-<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="manifest" id="sillia-manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sillia%20%E2%80%94%20%D8%B9%D8%B7%D8%B1%D9%83%20%D9%81%D9%8A%20%D9%83%D9%84%20%D8%A3%D8%AB%D8%B1%22%2C%22short_name%22%3A%22Sillia%22%2C%22description%22%3A%22%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B9%D8%B7%D9%88%D8%B1%20%D9%85%D9%86%20%D8%AF%D9%88%D8%B1%20%D9%85%D8%AA%D8%B9%D8%AF%D8%AF%D8%A9%20%D9%81%D9%8A%20%D9%84%D9%8A%D8%A8%D9%8A%D8%A7.%22%2C%22lang%22%3A%22ar%22%2C%22dir%22%3A%22rtl%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23faf7f1%22%2C%22theme_color%22%3A%22%236b1e2e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2744%27%2520fill%3D%27%25236b1e2e%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2756%2525%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523faf7f1%27%2520font-size%3D%27100%27%2520font-family%3D%27sans-serif%27%253ES%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20512%20512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%25236b1e2e%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2756%2525%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523faf7f1%27%2520font-size%3D%27260%27%2520font-family%3D%27sans-serif%27%253ES%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+<link rel="manifest" href="/manifest.json" />
 <title>Sillia — عطرك في كل أثر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -490,59 +491,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <script>
 window.IMAGES = {};
 (function () {
-  function svgPngDataUrl(size) {
-    var canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    var ctx = canvas.getContext("2d");
-    if (!ctx) return "";
-    var r = Math.round(size * 0.22);
-    ctx.fillStyle = "#6b1e2e";
-    ctx.beginPath();
-    ctx.moveTo(r, 0);
-    ctx.lineTo(size - r, 0);
-    ctx.quadraticCurveTo(size, 0, size, r);
-    ctx.lineTo(size, size - r);
-    ctx.quadraticCurveTo(size, size, size - r, size);
-    ctx.lineTo(r, size);
-    ctx.quadraticCurveTo(0, size, 0, size - r);
-    ctx.lineTo(0, r);
-    ctx.quadraticCurveTo(0, 0, r, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#faf7f1";
-    ctx.font = "800 " + Math.round(size * 0.52) + "px Tajawal, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("S", size / 2, size * 0.54);
-    try { return canvas.toDataURL("image/png"); } catch (_) { return ""; }
-  }
-
-  try {
-    var icon192 = svgPngDataUrl(192);
-    var icon512 = svgPngDataUrl(512);
-    var linkEl = document.getElementById("sillia-manifest");
-    if (linkEl && icon192 && icon512) {
-      var manifestObj = {
-        name: "Sillia — عطرك في كل أثر",
-        short_name: "Sillia",
-        description: "متجر عطور من دور متعددة في ليبيا.",
-        lang: "ar",
-        dir: "rtl",
-        start_url: "/",
-        display: "standalone",
-        background_color: "#faf7f1",
-        theme_color: "#6b1e2e",
-        icons: [
-          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-        ]
-      };
-      var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      linkEl.href = URL.createObjectURL(blob);
-    }
-  } catch (_) {}
-
   function showBootFailure(msg) {
     var root = document.getElementById("root");
     if (!root || root.dataset.mounted === "1") return;
@@ -1389,6 +1337,7 @@ function App() {
     return () => io.disconnect();
   }, [products.length, filtered.length]);
 
+  const totalPerfumesCount = products.length;
   const deliveryFee = cityPick ? deliveryFees[cityPick] : undefined;
   const hasFee = typeof deliveryFee === "number";
   const cartProducts = useMemo(() => products.filter((p) => cart[p.id]), [products, cart]);
@@ -1562,7 +1511,7 @@ function App() {
             <p className="hero-line">عطرك في كل أثر.</p>
             <p className="hero-description">Sillia تجمع لك عطوراً من دور مختلفة، وتعرض نفحات كل عطر وسعره بوضوح.</p>
             <a href="#collection" className="button">تصفّح العطور <Icon name="arrowLeft" size={17} /></a>
-            <div className="hero-proof"><span className="proof-line" /> 39 عطراً · نيش · ديزاينر · بدائل · بخور</div>
+            <div className="hero-proof"><span className="proof-line" /> {totalPerfumesCount > 0 ? `${fmt(totalPerfumesCount)} عطراً` : "تشكيلة عطور"} · نيش · ديزاينر · بدائل · بخور</div>
           </div>
           <div className="hero-product-scene" role="group" aria-label="أثر العطر">
             <div className="hero-ring" aria-hidden="true" />
