@@ -390,7 +390,8 @@ body{padding-bottom:88px}
 .order-done h3{margin:0;color:var(--burgundy);font-size:22px;font-weight:800}
 .order-done p{margin:0;color:#5a3f47}
 .order-done-note{font-size:14px;line-height:1.8}
-.button-line{background:transparent!important;color:var(--burgundy)!important;border:1px solid var(--burgundy)}
+.button-line{min-height:52px;border-radius:999px;background:#fff!important;color:var(--burgundy)!important;border:1px solid var(--burgundy);font-weight:700;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.button-line:hover{background:#f3e7ea!important;border-color:var(--burgundy-dark);color:var(--burgundy-dark)!important;transform:translateY(-1px)}
 .button:disabled{opacity:.6;cursor:wait}
 
 .fly-wrap{position:fixed;z-index:95;pointer-events:none;transform-origin:center center;will-change:left,top,transform,opacity}
