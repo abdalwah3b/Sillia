@@ -103,6 +103,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow);transition:border-color .22s ease}
 .card:hover{border-color:var(--stone)}
+.editor-drawer{border:2px solid var(--burgundy);box-shadow:var(--shadow-lg);margin-bottom:18px}
+:root[data-theme="dark"] .editor-drawer{border-color:#e7c9cf}
+
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .notes-block{grid-column:1/-1;background:var(--ivory-2);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -279,7 +282,9 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
         </div>
       </div>
 
-      <div class="card hidden" id="perfumeFormCard">
+      <div id="perfumeEditorAnchor"></div>
+
+      <div class="card editor-drawer hidden" id="perfumeFormCard">
         <div class="row" style="margin-bottom:16px">
           <h3 style="margin:0;font-size:18px;font-weight:800;color:var(--burgundy)" id="formTitle">إضافة عطر جديد</h3>
           <button class="ghost" type="button" id="closeFormBtn">إغلاق ✕</button>
@@ -765,6 +770,7 @@ if (messaging) {
 }
 
 let editingId = null;
+let returnScrollY = null;
 let currentPhotoData = "";
 let allOrders = [];
 let allPerfumes = [];
@@ -791,17 +797,40 @@ function updateCurrencyLabels() {
   });
 }
 
-function setFormCardOpen(open) {
-  $("perfumeFormCard").classList.toggle("hidden", !open);
+function restoreScrollAfterEditor() {
+  if (typeof returnScrollY === "number") {
+    const targetY = returnScrollY;
+    returnScrollY = null;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: "instant" });
+    });
+  }
+}
+
+function setFormCardOpen(open, ensureVisible = false) {
+  const card = $("perfumeFormCard");
+  card.classList.toggle("hidden", !open);
   $("toggleAddFormBtn").textContent = open ? "إخفاء نموذج الإضافة" : "+ إضافة عطر جديد";
+  if (open && ensureVisible) {
+    requestAnimationFrame(() => {
+      const rect = card.getBoundingClientRect();
+      const headerHeight = document.querySelector("header")?.offsetHeight || 72;
+      if (rect.top < headerHeight + 12 || rect.top > window.innerHeight - 120) {
+        const y = window.scrollY + rect.top - headerHeight - 14;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    });
+  }
 }
 
 $("toggleAddFormBtn").addEventListener("click", () => {
   const isHidden = $("perfumeFormCard").classList.contains("hidden");
   if (isHidden) {
+    returnScrollY = null;
     resetForm();
-    setFormCardOpen(true);
+    setFormCardOpen(true, true);
   } else {
+    resetForm();
     setFormCardOpen(false);
   }
 });
@@ -809,12 +838,14 @@ $("toggleAddFormBtn").addEventListener("click", () => {
 $("closeFormBtn").addEventListener("click", () => {
   resetForm();
   setFormCardOpen(false);
+  restoreScrollAfterEditor();
 });
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("perfumeFormCard").classList.contains("hidden")) {
     resetForm();
     setFormCardOpen(false);
+    restoreScrollAfterEditor();
   }
 });
 
@@ -1286,7 +1317,7 @@ function renderPerfumes() {
     const notesDisplay = p.notes || [p.topNote, p.heartNote, p.baseNote].filter(Boolean).join(" · ");
     const genderLabel = formatGenderLabel(p.gender);
 
-    return `<div class="card row">
+    return `<div class="card row" data-perfume-id="${esc(p.id)}">
       <div style="display:flex;align-items:center;gap:12px">
         ${thumbHtml}
         <div>
@@ -1447,7 +1478,8 @@ $("perfumeForm").addEventListener("submit", async e => {
   };
 
   try {
-    if (editingId) {
+    const wasEditing = !!editingId;
+    if (wasEditing) {
       await updateDoc(doc(db, "perfumes", editingId), data);
       showToast("تم تحديث بيانات العطر");
     } else {
@@ -1456,6 +1488,7 @@ $("perfumeForm").addEventListener("submit", async e => {
     }
     resetForm();
     setFormCardOpen(false);
+    if (wasEditing) restoreScrollAfterEditor();
   } catch (err) {
     console.error(err);
     alert("حدث خطأ أثناء حفظ العطر");
@@ -1474,7 +1507,11 @@ function resetForm() {
   setPhotoPreview("", "");
   $("formTitle").textContent = "إضافة عطر جديد";
 }
-$("cancelEdit").addEventListener("click", resetForm);
+$("cancelEdit").addEventListener("click", () => {
+  resetForm();
+  setFormCardOpen(false);
+  restoreScrollAfterEditor();
+});
 
 $("perfumeList").addEventListener("click", async e => {
   const editId = e.target.dataset.edit;
@@ -1484,8 +1521,15 @@ $("perfumeList").addEventListener("click", async e => {
   if (editId) {
     const p = window._perfumes?.[editId];
     if (!p) return;
+    const cardEl = e.target.closest("[data-perfume-id]");
+    const headerHeight = document.querySelector("header")?.offsetHeight || 72;
+    if (cardEl) {
+      returnScrollY = Math.max(0, window.scrollY + cardEl.getBoundingClientRect().top - headerHeight - 16);
+    } else {
+      returnScrollY = window.scrollY;
+    }
     editingId = editId;
-    setFormCardOpen(true);
+    setFormCardOpen(true, true);
     $("formTitle").textContent = "تعديل العطر: " + (p.name || "");
     const form = $("perfumeForm");
     ["name", "house", "size", "price", "category"].forEach(k => form[k].value = p[k] ?? "");
@@ -1500,7 +1544,6 @@ $("perfumeList").addEventListener("click", async e => {
     $("photoInput").value = "";
     const existingImg = getPerfumeImage(p);
     setPhotoPreview(existingImg, existingImg ? "الصورة الحالية للعطر" : "");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   if (stockId) {
@@ -1521,6 +1564,7 @@ $("perfumeList").addEventListener("click", async e => {
       if (editingId === delId) {
         resetForm();
         setFormCardOpen(false);
+        restoreScrollAfterEditor();
       }
       showToast("تم حذف العطر");
     } catch (err) {
