@@ -634,6 +634,15 @@ body{padding-bottom:0}
 .receipt-note{margin:12px 0 10px;font-size:13px;color:#6b4f57;line-height:1.7}
 .receipt-btn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:var(--burgundy);color:var(--ivory);font-weight:700;font-size:14px;text-decoration:none;transition:background .25s}
 .receipt-btn:hover{background:var(--burgundy-dark)}
+
+/* Order confirmation panel */
+.order-done{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:12px 0}
+.order-done-ico{width:64px;height:64px;border-radius:50%;background:#f4e8ea;color:var(--burgundy);display:grid;place-items:center}
+.order-done h3{margin:0;color:var(--burgundy);font-size:22px;font-weight:800}
+.order-done p{margin:0;color:#5a3f47}
+.order-done-note{font-size:14px;line-height:1.8}
+.button-line{background:transparent!important;color:var(--burgundy)!important;border:1px solid var(--burgundy)}
+.button:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -1119,6 +1128,8 @@ function NoteNetwork({ notes }) {
 
 function App() {
   const [dataTick, setDataTick] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [orderDone, setOrderDone] = useState(null);
   useEffect(() => { __setTick = setDataTick; setDataTick((t) => t + 1); }, []);
   const [query, setQuery] = useState("");
   const [gender, setGender] = useState("الكل");
@@ -1263,9 +1274,10 @@ function App() {
   });
   const resetFilters = () => { setQuery(""); setGender("الكل"); setNoteSel([]); };
 
-  function startOrder(e) {
+  async function startOrder(e) {
     e.preventDefault();
     setFormError("");
+    if (saving) return;
     const f = new FormData(e.currentTarget);
     const name = String(f.get("name") || "").trim();
     const phone = String(f.get("phone") || "").trim();
@@ -1275,30 +1287,69 @@ function App() {
       setFormError("أكمل الاسم ورقم الهاتف والمدينة والعنوان.");
       return;
     }
-    const lines = [
-      "مرحباً، أود متابعة هذا الطلب من متجر Sillia:",
-      ...cartProducts.map((p) => `• ${p.name} × ${cart[p.id]} — ${fmt(p.price * cart[p.id])} د.ل`),
-      `المجموع: ${fmt(cartTotal)} د.ل`, `التوصيل: ${hasFee ? fmt(deliveryFee) + " د.ل" : "يُحدد لاحقاً"}`, `الإجمالي: ${fmt(cartTotal + (hasFee ? deliveryFee : 0))} د.ل`,
-      `الاسم: ${name}`, `الهاتف: ${phone}`, `المدينة: ${city}`, `العنوان: ${address}`, `الدفع: ${payment}`, ...(mapsLink ? [`الموقع: ${mapsLink}`] : []),
-    ];
+    if (phone.replace(/\D/g, "").length < 9) {
+      setFormError("يرجى إدخال رقم هاتف صحيح مكون من 9 أرقام على الأقل.");
+      return;
+    }
+    if (!cartProducts.length) {
+      setFormError("السلة فارغة، أضف عطراً قبل إتمام الطلب.");
+      return;
+    }
+    const fee = hasFee ? deliveryFee : null;
+    const total = cartTotal + (fee || 0);
+    const ref = "SIL-" + Date.now().toString(36).toUpperCase().slice(-6);
+    const location = geo ? `https://www.google.com/maps?q=${geo.lat},${geo.lng}` : "";
     const order = {
-      items: cartProducts.map((p) => ({ id: p.id, name: p.name, qty: cart[p.id], price: p.price })),
+      ref,
+      status: "new",
+      payment,
       subtotal: cartTotal,
-      city, address, name, phone, payment,
-      deliveryFee: hasFee ? deliveryFee : null,
-      location: geo ? { lat: Number(geo.lat), lng: Number(geo.lng), mapsLink } : null,
-      createdAt: new Date().toISOString(),
+      deliveryFee: fee,
+      total,
+      items: cartProducts.map((p) => ({ id: p.id, name: p.name, qty: cart[p.id], price: p.price })),
+      customer: { name, phone, city, address, mapUrl: location },
+      location: geo ? { lat: Number(geo.lat), lng: Number(geo.lng) } : null,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     };
-    const orderRef = "SIL-" + Date.now().toString(36).toUpperCase().slice(-6);
-    FDB.collection("orders").add({ ...order, ref: orderRef, status: "new", createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch((err) => console.error("order save:", err));
+
+    setSaving(true);
+    try {
+      await FDB.collection("orders").add(order);
+    } catch (err) {
+      console.error("order save:", err);
+      setSaving(false);
+      setFormError("تعذر تسجيل الطلب، تحقق من اتصال الإنترنت وحاول مرة أخرى.");
+      return;
+    }
+
     if (ORDER_WEBHOOK_URL) {
-      const alertBody = JSON.stringify({ ref: orderRef, customerName: name, total: cartTotal + (hasFee ? deliveryFee : 0), city, payment });
+      const alertBody = JSON.stringify({ ref, customerName: name, total, city, payment });
       fetch(ORDER_WEBHOOK_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: alertBody }).catch(() => {});
     }
-    if (ORDER_ENDPOINT) {
-      fetch(ORDER_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(order), keepalive: true }).catch(() => {});
-    }
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+
+    const lines = [
+      `مرحباً متجر Sillia، أرغب بتأكيد طلبي:`,
+      `رقم الطلب: ${ref}`,
+      `الاسم: ${name}`,
+      `الهاتف: ${phone}`,
+      `المدينة: ${city}`,
+      `العنوان: ${address}`,
+      ...(location ? [`الموقع: ${location}`] : []),
+      `الدفع: ${payment}`,
+      "",
+      "تفاصيل الطلب:",
+      ...cartProducts.map((p) => `- ${p.name} × ${cart[p.id]} (${fmt(p.price * cart[p.id])} د.ل)`),
+      "",
+      `المجموع: ${fmt(cartTotal)} د.ل`,
+      `التوصيل: ${fee === null ? "يُحدد لاحقاً" : fmt(fee) + " د.ل"}`,
+      `الإجمالي: ${fmt(total)} د.ل`,
+    ];
+    const waUrl = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join("\n"))}`;
+    const receiptUrl = `https://wa.me/${WA}?text=${encodeURIComponent(`مرحباً، هذا إيصال تحويل لطلبي رقم ${ref} بقيمة ${fmt(total)} د.ل`)}`;
+
+    setSaving(false);
+    setCart({});
+    setOrderDone({ ref, total, payment, waUrl, receiptUrl });
   }
 
   async function copyValue(v) {
@@ -1510,7 +1561,23 @@ function App() {
               <div><p className="eyebrow eyebrow-dark">الخطوة الأخيرة</p><h2 id="checkout-title">تفاصيل الطلب</h2></div>
               <button className="icon-close" onClick={() => closeCheckout()} aria-label="إغلاق الطلب"><Icon name="x" size={19} /></button>
             </div>
-            <form className="checkout-form" onSubmit={startOrder}>
+            {orderDone && (
+              <div className="order-done">
+                <div className="order-done-ico"><Icon name="check" size={26} /></div>
+                <h3>تم تسجيل طلبك</h3>
+                <p>رقم الطلب: <b>{orderDone.ref}</b></p>
+                <p>الإجمالي: <b>{fmt(orderDone.total)} د.ل</b></p>
+                {orderDone.payment === PAY_BANK && (
+                  <>
+                    <p className="order-done-note">حوّل المبلغ إلى الحساب، ثم أرسل صورة الإيصال عبر واتساب.</p>
+                    <a className="button button-primary button-wide" href={orderDone.receiptUrl} target="_blank" rel="noopener noreferrer">أرسل الإيصال عبر واتساب</a>
+                  </>
+                )}
+                <a className="button button-line button-wide" href={orderDone.waUrl} target="_blank" rel="noopener noreferrer">إرسال تفاصيل الطلب عبر واتساب</a>
+                <button className="button button-line button-wide" type="button" onClick={() => { setOrderDone(null); closeCheckout(); }}>العودة للتسوق</button>
+              </div>
+            )}
+            <form className="checkout-form" onSubmit={startOrder} hidden={!!orderDone}>
               <div className="form-grid">
                 <label>الاسم الكامل<input name="name" autoComplete="name" required /></label>
                 <label>رقم الهاتف<input name="phone" type="tel" autoComplete="tel" required /></label>
@@ -1553,8 +1620,8 @@ function App() {
               <div className="checkout-total"><span>سعر التوصيل</span><strong>{!cityPick ? "اختر المدينة أولاً" : hasFee ? `${fmt(deliveryFee)} د.ل` : "سيُحدد لاحقاً"}</strong></div>
               <div className="checkout-total checkout-grand"><span>الإجمالي</span><strong>{fmt(cartTotal + (hasFee ? deliveryFee : 0))} د.ل</strong></div>
               {formError && <p className="form-error" role="alert">{formError}</p>}
-              <p className="preview-note">سيفتح واتساب لمراجعة تفاصيل الطلب قبل إرساله. هذه المعاينة لا تسجّل الطلبات.</p>
-              <button className="button button-primary button-wide" type="submit">افتح واتساب لمراجعة الطلب <Icon name="arrowUp" size={17} /></button>
+              <p className="preview-note">عند التأكيد يُسجَّل طلبك لدى المتجر ويظهر في لوحة التحكم.</p>
+              <button className="button button-primary button-wide" type="submit" disabled={saving}>{saving ? "جارٍ تسجيل الطلب…" : "تأكيد الطلب"} <Icon name="arrowUp" size={17} /></button>
             </form>
           </section>
         </div>
