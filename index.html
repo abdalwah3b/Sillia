@@ -998,7 +998,13 @@ function App() {
     }
     setTrackBusy(true);
     try {
-      const snap = await FDB.collection("orders").where("ref", "==", code).limit(1).get();
+      const ordersCol = FDB.collection("orders");
+      const directDoc = await ordersCol.doc(code).get();
+      if (directDoc.exists) {
+        setTrackOrder(directDoc.data());
+        return;
+      }
+      const snap = await ordersCol.where("ref", "==", code).limit(1).get();
       if (snap.empty) {
         setTrackErr("لم يتم العثور على طلب بهذا الكود. تأكد من كتابته بشكل صحيح.");
       } else {
@@ -1006,7 +1012,11 @@ function App() {
       }
     } catch (err) {
       console.error("track order:", err);
-      setTrackErr("تعذر جلب بيانات الطلب، تحقق من الاتصال وحاول مرة أخرى.");
+      if (err && err.code === "permission-denied") {
+        setTrackErr("قراءة الطلبات مقيدة حالياً في قاعدة البيانات؛ تأكد من صلاحية الوصول لمتابعة الطلب.");
+      } else {
+        setTrackErr("تعذر جلب بيانات الطلب، تحقق من الاتصال وحاول مرة أخرى.");
+      }
     } finally {
       setTrackBusy(false);
     }
@@ -1123,7 +1133,7 @@ function App() {
     setSaving(true);
     try {
       if (!FDB) throw new Error("Firebase not loaded");
-      await FDB.collection("orders").add(order);
+      await FDB.collection("orders").doc(ref).set(order);
     } catch (err) {
       console.error("order save:", err);
       setSaving(false);
