@@ -664,8 +664,13 @@ const FB_CONFIG = {
   messagingSenderId: "646622417573",
   appId: "1:646622417573:web:2937ded7d2d22bdd7bf34c"
 };
-firebase.initializeApp(FB_CONFIG);
-const FDB = firebase.firestore();
+let FDB = null;
+try {
+  firebase.initializeApp(FB_CONFIG);
+  FDB = firebase.firestore();
+} catch (err) {
+  console.error("Firebase failed to load:", err);
+}
 let products = [];
 let __setTick = null;
 const bump = () => { if (__setTick) __setTick((t) => t + 1); };
@@ -689,11 +694,11 @@ function mapPerfume(d) {
     inStock: x.inStock !== false,
   };
 }
-FDB.collection("perfumes").onSnapshot((snap) => {
+if (FDB) FDB.collection("perfumes").onSnapshot((snap) => {
   products = snap.docs.map(mapPerfume).filter((p) => p.inStock);
   bump();
 }, (err) => console.warn("perfumes:", err));
-FDB.collection("settings").doc("delivery").onSnapshot((s) => {
+if (FDB) FDB.collection("settings").doc("delivery").onSnapshot((s) => {
   DELIVERY_FEES = s.exists ? (s.data().fees || {}) : {};
   bump();
 }, () => {});
@@ -1148,6 +1153,4 @@ function App() {
   const [payment, setPayment] = useState(PAY_CASH);
   const [copied, setCopied] = useState("");
   const [formError, setFormError] = useState("");
-  const [closing, setClosing] = useState({ cart: false, checkout: false, detail: false });
-  const [toast, setToast] = useState("");
-  const
+  const [closing, setClosing] = us
