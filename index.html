@@ -1132,6 +1132,30 @@ function App() {
 
   useEffect(() => {
     if (!FDB) return;
+    try {
+      if (!sessionStorage.getItem("sillia_visit_counted")) {
+        const today = new Date().toISOString().slice(0, 10);
+        FDB.collection("analytics")
+          .doc("site_stats")
+          .set(
+            {
+              totalVisits: firebase.firestore.FieldValue.increment(1),
+              dailyVisits: {
+                [today]: firebase.firestore.FieldValue.increment(1)
+              }
+            },
+            { merge: true }
+          )
+          .then(() => {
+            try { sessionStorage.setItem("sillia_visit_counted", "1"); } catch (_) {}
+          })
+          .catch((err) => console.warn("visit counter:", err));
+      }
+    } catch (_) {}
+  }, []);
+
+  useEffect(() => {
+    if (!FDB) return;
     let unsubPerfumes = null;
     let unsubDelivery = null;
     try {
