@@ -84,6 +84,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 .section-head .sub{margin:0;color:var(--muted);font-size:14px}
 
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stats-grid-3{grid-template-columns:repeat(3,1fr)}
 .stat-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);transition:transform .2s ease,border-color .2s ease}
 .stat-box:hover{transform:translateY(-2px);border-color:var(--burgundy-soft)}
 .stat-box small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:6px;font-weight:600}
@@ -187,7 +188,7 @@ select.setting-control{padding-block:0;height:40px;line-height:38px}
 
 footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;background:var(--burgundy)}
 
-@media (max-width:820px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:820px){.stats-grid,.stats-grid-3{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:680px){.grid3{grid-template-columns:1fr}.track-stages{grid-template-columns:repeat(2,1fr)}.add-city-form{grid-template-columns:1fr}}
 @media (max-width:560px){
   header{padding:14px 16px}
@@ -195,7 +196,7 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
   .tabbar{order:3;width:100%;justify-content:flex-start;border-top:1px solid var(--line);border-radius:14px;padding:4px;margin-top:4px;overflow-x:auto}
   .tabbar .tab{flex:0 0 auto;text-align:center;padding:8px 12px;font-size:13px}
   .wrap{padding:20px 16px 48px}
-  .stats-grid{gap:10px}
+  .stats-grid,.stats-grid-3{gap:10px}
   .stat-box{padding:14px 16px;border-radius:16px}
   .stat-box b{font-size:19px}
   .filters{gap:6px;padding:6px;border-radius:16px}
@@ -214,6 +215,7 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
   <nav class="tabbar hidden" id="adminNav">
     <button class="tab on" data-t="orders">الطلبات</button>
     <button class="tab" data-t="perfumes">العطور</button>
+    <button class="tab" data-t="visits">الزيارات</button>
     <button class="tab" data-t="delivery">التوصيل والمدن</button>
     <button class="tab" data-t="track">متابعة الطلب</button>
     <button class="tab" data-t="settings">الإعدادات</button>
@@ -280,13 +282,6 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="button" id="toggleAddFormBtn">+ إضافة عطر جديد</button>
         </div>
-      </div>
-
-      <div class="stats-grid" id="perfumeStats">
-        <div class="stat-box"><small>الأكثر زيارة</small><b id="stTopPerfume">—</b><span class="stat-sub" id="stTopPerfumeViews">0 زيارة</span></div>
-        <div class="stat-box"><small>إجمالي زيارات العطور</small><b id="stTotalPerfumeViews">0</b><span class="stat-sub">فتح نافذة التفاصيل بصمت</span></div>
-        <div class="stat-box"><small>العطور المتوفرة</small><b id="stAvailablePerfumes">0</b><span class="stat-sub">ظاهرة في المتجر</span></div>
-        <div class="stat-box"><small>إجمالي العطور</small><b id="stTotalPerfumes">0</b><span class="stat-sub">في قاعدة البيانات</span></div>
       </div>
 
       <div id="perfumeEditorAnchor"></div>
@@ -383,16 +378,30 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
           <option value="true">متوفر فقط</option>
           <option value="false">غير متوفر فقط</option>
         </select>
-        <select id="perfumeSortFilter" aria-label="ترتيب العطور">
-          <option value="default">الترتيب الافتراضي</option>
-          <option value="most_visited">الأكثر زيارة أولاً</option>
-          <option value="name">الاسم (أ - ي)</option>
-          <option value="price_asc">السعر: من الأقل</option>
-          <option value="price_desc">السعر: من الأعلى</option>
-        </select>
       </div>
 
       <div id="perfumeList"><div class="empty-box">جاري تحميل العطور...</div></div>
+    </div>
+
+    <div id="tab-visits" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2>إحصائيات الزيارات <span class="pill" id="visitsPerfumesCountBadge">0</span></h2>
+          <p class="sub">متابعة زيارات الموقع العامة وزيارات تفاصيل العطور والأكثر مشاهدة</p>
+        </div>
+      </div>
+
+      <div class="stats-grid stats-grid-3" id="visitStats">
+        <div class="stat-box"><small>زيارات الموقع</small><b id="stSiteVisits">0</b><span class="stat-sub">إجمالي زيارات المتجر</span></div>
+        <div class="stat-box"><small>إجمالي زيارات العطور</small><b id="stTotalPerfumeViews">0</b><span class="stat-sub">فتح نافذة التفاصيل بصمت</span></div>
+        <div class="stat-box"><small>الأكثر زيارة</small><b id="stTopPerfume">—</b><span class="stat-sub" id="stTopPerfumeViews">0 زيارة</span></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="visitSearch" placeholder="ابحث باسم العطر أو الدار لعرض عدد زياراته...">
+      </div>
+
+      <div id="visitsPerfumeList"><div class="empty-box">جاري تحميل إحصائيات الزيارات...</div></div>
     </div>
 
     <div id="tab-delivery" class="hidden">
@@ -589,7 +598,7 @@ const STATUS_STEP = { new: 0, confirmed: 1, preparing: 2, shipped: 2, delivered:
 const TRACK_STAGES = ["مستلم", "مؤكد", "قيد التوصيل", "مُسلّم"];
 const CATS = { niche: "نيش", designer: "ديزاينر", alt: "بدائل", bakhoor: "بخور" };
 const DEFAULT_CITIES = ["طرابلس","بنغازي","مصراتة","سبها","البيضاء","الزاوية","زليتن","سرت","طبرق","الخمس","غريان","درنة","أجدابيا","ترهونة","صبراتة","زوارة","يفرن"];
-const VALID_TABS = new Set(["orders", "perfumes", "delivery", "track", "settings"]);
+const VALID_TABS = new Set(["orders", "perfumes", "visits", "delivery", "track", "settings"]);
 const TAB_STORAGE_KEY = "sillia_admin_active_tab";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -789,6 +798,7 @@ let returnScrollY = null;
 let currentPhotoData = "";
 let allOrders = [];
 let allPerfumes = [];
+let siteVisitsCount = 0;
 let deliveryCities = [...DEFAULT_CITIES];
 let deliveryFeesMap = {};
 let activeOrderStatus = "new";
@@ -1017,6 +1027,7 @@ function applyMainTabUI(tabName, shouldScroll = false) {
   document.querySelectorAll("#adminNav .tab").forEach(b => b.classList.toggle("on", b.dataset.t === safeTab));
   $("tab-orders").classList.toggle("hidden", safeTab !== "orders");
   $("tab-perfumes").classList.toggle("hidden", safeTab !== "perfumes");
+  $("tab-visits").classList.toggle("hidden", safeTab !== "visits");
   $("tab-delivery").classList.toggle("hidden", safeTab !== "delivery");
   $("tab-track").classList.toggle("hidden", safeTab !== "track");
   $("tab-settings").classList.toggle("hidden", safeTab !== "settings");
@@ -1178,9 +1189,12 @@ function updateOrderStats() {
   $("stRevenue").textContent = `${revenue} ${prefs.currency}`;
 }
 
-function updatePerfumeStats() {
-  const totalPerfumes = allPerfumes.length;
-  const availablePerfumes = allPerfumes.filter(p => p.inStock !== false).length;
+function updateSiteVisitsStat() {
+  $("stSiteVisits").textContent = siteVisitsCount;
+}
+
+function updateVisitStats() {
+  updateSiteVisitsStat();
   const totalViews = allPerfumes.reduce((sum, p) => sum + getViewsCount(p), 0);
 
   let top = null;
@@ -1199,8 +1213,35 @@ function updatePerfumeStats() {
   }
 
   $("stTotalPerfumeViews").textContent = totalViews;
-  $("stAvailablePerfumes").textContent = availablePerfumes;
-  $("stTotalPerfumes").textContent = totalPerfumes;
+}
+
+function renderVisitsPerfumes() {
+  const q = ($("visitSearch").value || "").trim().toLowerCase();
+  const sorted = [...allPerfumes]
+    .filter(p => !q || [p.name, p.house, CATS[p.category]].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => getViewsCount(b) - getViewsCount(a) || String(a.name || "").localeCompare(String(b.name || "")));
+
+  $("visitsPerfumesCountBadge").textContent = sorted.length;
+
+  $("visitsPerfumeList").innerHTML = sorted.length ? sorted.map((p, idx) => {
+    const imgUrl = getPerfumeImage(p);
+    const thumbHtml = imgUrl
+      ? `<img class="perfume-thumb" src="${esc(imgUrl)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`
+      : "";
+    const views = getViewsCount(p);
+
+    return `<div class="card row">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="pill">#${idx + 1}</span>
+        ${thumbHtml}
+        <div>
+          <b>${esc(p.name)}</b>
+          <span class="muted">· ${esc(p.house || "")} · ${esc(CATS[p.category] || "")}</span>
+        </div>
+      </div>
+      <span class="pill">${esc(views)} زيارة</span>
+    </div>`;
+  }).join("") : '<div class="empty-box">لا توجد عطور مطابقة للبحث.</div>';
 }
 
 function formatOrderCopyText(o) {
@@ -1332,7 +1373,6 @@ function renderPerfumes() {
   const q = ($("perfumeSearch").value || "").trim().toLowerCase();
   const genderFilter = $("perfumeGenderFilter").value;
   const stock = $("perfumeStockFilter").value;
-  const sortMode = $("perfumeSortFilter").value;
 
   const filtered = allPerfumes.filter(p => {
     if (activePerfumeCat !== "all" && p.category !== activePerfumeCat) return false;
@@ -1347,20 +1387,9 @@ function renderPerfumes() {
     return true;
   });
 
-  const sorted = [...filtered];
-  if (sortMode === "most_visited") {
-    sorted.sort((a, b) => getViewsCount(b) - getViewsCount(a) || String(a.name || "").localeCompare(String(b.name || "")));
-  } else if (sortMode === "name") {
-    sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
-  } else if (sortMode === "price_asc") {
-    sorted.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
-  } else if (sortMode === "price_desc") {
-    sorted.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
-  }
+  $("perfumesCountBadge").textContent = filtered.length;
 
-  $("perfumesCountBadge").textContent = sorted.length;
-
-  $("perfumeList").innerHTML = sorted.length ? sorted.map(p => {
+  $("perfumeList").innerHTML = filtered.length ? filtered.map(p => {
     const tone = p.tone || "#6b1e2e";
     const imgUrl = getPerfumeImage(p);
     const thumbHtml = imgUrl
@@ -1368,7 +1397,6 @@ function renderPerfumes() {
       : "";
     const notesDisplay = p.notes || [p.topNote, p.heartNote, p.baseNote].filter(Boolean).join(" · ");
     const genderLabel = formatGenderLabel(p.gender);
-    const views = getViewsCount(p);
 
     return `<div class="card row" data-perfume-id="${esc(p.id)}">
       <div style="display:flex;align-items:center;gap:12px">
@@ -1382,7 +1410,6 @@ function renderPerfumes() {
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <b style="color:var(--burgundy)">${esc(p.price)} ${esc(prefs.currency)}</b>
-        <span class="pill">${esc(views)} زيارة</span>
         <span class="pill">${p.inStock ? "متوفر" : "غير متوفر"}</span>
         <button class="ghost" data-toggle-stock="${esc(p.id)}">${p.inStock ? "إخفاء" : "إتاحة"}</button>
         <button class="ghost" data-edit="${esc(p.id)}">تعديل</button>
@@ -1393,6 +1420,15 @@ function renderPerfumes() {
 }
 
 function startListeners() {
+  onSnapshot(doc(db, "analytics", "site_stats"), snap => {
+    const data = snap.exists() ? (snap.data() || {}) : {};
+    siteVisitsCount = Number(data.totalVisits) || 0;
+    updateSiteVisitsStat();
+  }, err => {
+    console.warn("site_stats listener:", err);
+    updateSiteVisitsStat();
+  });
+
   onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
     const nextOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     const nextIds = new Set(nextOrders.map(o => o.id));
@@ -1416,11 +1452,13 @@ function startListeners() {
   onSnapshot(query(collection(db, "perfumes"), orderBy("name")), snap => {
     allPerfumes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     window._perfumes = Object.fromEntries(allPerfumes.map(p => [p.id, p]));
-    updatePerfumeStats();
+    updateVisitStats();
+    renderVisitsPerfumes();
     renderPerfumes();
   }, err => {
     console.error(err);
     $("perfumeList").innerHTML = '<div class="empty-box">تعذر تحميل العطور، تحقق من قواعد قاعدة البيانات.</div>';
+    $("visitsPerfumeList").innerHTML = '<div class="empty-box">تعذر تحميل إحصائيات الزيارات.</div>';
   });
 
   onSnapshot(doc(db, "settings", "delivery"), snap => {
@@ -1439,6 +1477,8 @@ function startListeners() {
     renderDeliveryCities();
   });
 }
+
+$("visitSearch").addEventListener("input", renderVisitsPerfumes);
 
 $("orderStatusFilters").addEventListener("click", e => {
   const btn = e.target.closest("button[data-st]");
@@ -1503,7 +1543,6 @@ $("perfumeCatFilters").addEventListener("click", e => {
 $("perfumeSearch").addEventListener("input", renderPerfumes);
 $("perfumeGenderFilter").addEventListener("change", renderPerfumes);
 $("perfumeStockFilter").addEventListener("change", renderPerfumes);
-$("perfumeSortFilter").addEventListener("change", renderPerfumes);
 
 $("perfumeForm").addEventListener("submit", async e => {
   e.preventDefault();
