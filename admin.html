@@ -89,6 +89,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 .stat-box small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:6px;font-weight:600}
 .stat-box b{font-size:22px;font-weight:800;color:var(--burgundy);display:block}
 :root[data-theme="dark"] .stat-box b{color:#e7c9cf}
+.stat-box .stat-sub{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .filters{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;margin-bottom:16px;box-shadow:var(--shadow)}
 .filters button{background:transparent;border:0;border-radius:999px;padding:8px 16px;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap}
@@ -281,6 +282,13 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
         </div>
       </div>
 
+      <div class="stats-grid" id="perfumeStats">
+        <div class="stat-box"><small>الأكثر زيارة</small><b id="stTopPerfume">—</b><span class="stat-sub" id="stTopPerfumeViews">0 زيارة</span></div>
+        <div class="stat-box"><small>إجمالي زيارات العطور</small><b id="stTotalPerfumeViews">0</b><span class="stat-sub">فتح نافذة التفاصيل بصمت</span></div>
+        <div class="stat-box"><small>العطور المتوفرة</small><b id="stAvailablePerfumes">0</b><span class="stat-sub">ظاهرة في المتجر</span></div>
+        <div class="stat-box"><small>إجمالي العطور</small><b id="stTotalPerfumes">0</b><span class="stat-sub">في قاعدة البيانات</span></div>
+      </div>
+
       <div id="perfumeEditorAnchor"></div>
 
       <div class="card editor-drawer hidden" id="perfumeFormCard">
@@ -374,6 +382,13 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
           <option value="all">كل الحالات</option>
           <option value="true">متوفر فقط</option>
           <option value="false">غير متوفر فقط</option>
+        </select>
+        <select id="perfumeSortFilter" aria-label="ترتيب العطور">
+          <option value="default">الترتيب الافتراضي</option>
+          <option value="most_visited">الأكثر زيارة أولاً</option>
+          <option value="name">الاسم (أ - ي)</option>
+          <option value="price_asc">السعر: من الأقل</option>
+          <option value="price_desc">السعر: من الأعلى</option>
         </select>
       </div>
 
@@ -579,6 +594,7 @@ const TAB_STORAGE_KEY = "sillia_admin_active_tab";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const getPerfumeImage = p => String(p?.image || p?.imageUrl || "").trim();
+const getViewsCount = p => Number(p?.viewsCount) || 0;
 
 const formatGenderLabel = val => {
   const raw = String(val || "").trim().toLowerCase();
@@ -1162,6 +1178,31 @@ function updateOrderStats() {
   $("stRevenue").textContent = `${revenue} ${prefs.currency}`;
 }
 
+function updatePerfumeStats() {
+  const totalPerfumes = allPerfumes.length;
+  const availablePerfumes = allPerfumes.filter(p => p.inStock !== false).length;
+  const totalViews = allPerfumes.reduce((sum, p) => sum + getViewsCount(p), 0);
+
+  let top = null;
+  for (const p of allPerfumes) {
+    if (!top || getViewsCount(p) > getViewsCount(top)) {
+      top = p;
+    }
+  }
+
+  if (top && getViewsCount(top) > 0) {
+    $("stTopPerfume").textContent = top.name || "—";
+    $("stTopPerfumeViews").textContent = `${getViewsCount(top)} زيارة`;
+  } else {
+    $("stTopPerfume").textContent = "—";
+    $("stTopPerfumeViews").textContent = "لا توجد زيارات مسجلة بعد";
+  }
+
+  $("stTotalPerfumeViews").textContent = totalViews;
+  $("stAvailablePerfumes").textContent = availablePerfumes;
+  $("stTotalPerfumes").textContent = totalPerfumes;
+}
+
 function formatOrderCopyText(o) {
   const lines = [
     `طلب Sillia: ${o.ref || o.id}`,
@@ -1291,6 +1332,7 @@ function renderPerfumes() {
   const q = ($("perfumeSearch").value || "").trim().toLowerCase();
   const genderFilter = $("perfumeGenderFilter").value;
   const stock = $("perfumeStockFilter").value;
+  const sortMode = $("perfumeSortFilter").value;
 
   const filtered = allPerfumes.filter(p => {
     if (activePerfumeCat !== "all" && p.category !== activePerfumeCat) return false;
@@ -1305,9 +1347,20 @@ function renderPerfumes() {
     return true;
   });
 
-  $("perfumesCountBadge").textContent = filtered.length;
+  const sorted = [...filtered];
+  if (sortMode === "most_visited") {
+    sorted.sort((a, b) => getViewsCount(b) - getViewsCount(a) || String(a.name || "").localeCompare(String(b.name || "")));
+  } else if (sortMode === "name") {
+    sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+  } else if (sortMode === "price_asc") {
+    sorted.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  } else if (sortMode === "price_desc") {
+    sorted.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+  }
 
-  $("perfumeList").innerHTML = filtered.length ? filtered.map(p => {
+  $("perfumesCountBadge").textContent = sorted.length;
+
+  $("perfumeList").innerHTML = sorted.length ? sorted.map(p => {
     const tone = p.tone || "#6b1e2e";
     const imgUrl = getPerfumeImage(p);
     const thumbHtml = imgUrl
@@ -1315,6 +1368,7 @@ function renderPerfumes() {
       : "";
     const notesDisplay = p.notes || [p.topNote, p.heartNote, p.baseNote].filter(Boolean).join(" · ");
     const genderLabel = formatGenderLabel(p.gender);
+    const views = getViewsCount(p);
 
     return `<div class="card row" data-perfume-id="${esc(p.id)}">
       <div style="display:flex;align-items:center;gap:12px">
@@ -1328,6 +1382,7 @@ function renderPerfumes() {
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <b style="color:var(--burgundy)">${esc(p.price)} ${esc(prefs.currency)}</b>
+        <span class="pill">${esc(views)} زيارة</span>
         <span class="pill">${p.inStock ? "متوفر" : "غير متوفر"}</span>
         <button class="ghost" data-toggle-stock="${esc(p.id)}">${p.inStock ? "إخفاء" : "إتاحة"}</button>
         <button class="ghost" data-edit="${esc(p.id)}">تعديل</button>
@@ -1361,6 +1416,7 @@ function startListeners() {
   onSnapshot(query(collection(db, "perfumes"), orderBy("name")), snap => {
     allPerfumes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     window._perfumes = Object.fromEntries(allPerfumes.map(p => [p.id, p]));
+    updatePerfumeStats();
     renderPerfumes();
   }, err => {
     console.error(err);
@@ -1447,6 +1503,7 @@ $("perfumeCatFilters").addEventListener("click", e => {
 $("perfumeSearch").addEventListener("input", renderPerfumes);
 $("perfumeGenderFilter").addEventListener("change", renderPerfumes);
 $("perfumeStockFilter").addEventListener("change", renderPerfumes);
+$("perfumeSortFilter").addEventListener("change", renderPerfumes);
 
 $("perfumeForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -1482,7 +1539,7 @@ $("perfumeForm").addEventListener("submit", async e => {
       await updateDoc(doc(db, "perfumes", editingId), data);
       showToast("تم تحديث بيانات العطر");
     } else {
-      await addDoc(collection(db, "perfumes"), { ...data, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "perfumes"), { ...data, viewsCount: 0, createdAt: serverTimestamp() });
       showToast("تمت إضافة العطر الجديد");
     }
     resetForm();
