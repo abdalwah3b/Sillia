@@ -576,6 +576,7 @@ function mapPerfume(d) {
     notes: groups.some(Boolean) ? groups : legacy,
     featured: x.featured === true,
     inStock: x.inStock !== false,
+    viewsCount: Number(x.viewsCount ?? x.visitsCount ?? 0) || 0,
   };
 }
 
@@ -1192,6 +1193,7 @@ function App() {
   const [trackOrder, setTrackOrder] = useState(null);
   const [details, setDetails] = useState(null);
   const detailSheetRef = useRef(null);
+  const trackedViewsRef = useRef(new Set());
   const [menuOpen, setMenuOpen] = useState(false);
   const [payment, setPayment] = useState(PAY_CASH);
   const [copied, setCopied] = useState("");
@@ -1213,6 +1215,27 @@ function App() {
     timersRef.current.push(id);
     return id;
   };
+
+  useEffect(() => {
+    if (!FDB || !details || !details.id) return;
+    const key = `sillia_perfume_viewed_${details.id}`;
+    if (trackedViewsRef.current.has(details.id)) return;
+    try {
+      if (sessionStorage.getItem(key) === "1") {
+        trackedViewsRef.current.add(details.id);
+        return;
+      }
+    } catch (_) {}
+    trackedViewsRef.current.add(details.id);
+    try { sessionStorage.setItem(key, "1"); } catch (_) {}
+    FDB.collection("perfumes")
+      .doc(details.id)
+      .set(
+        { viewsCount: firebase.firestore.FieldValue.increment(1) },
+        { merge: true }
+      )
+      .catch((err) => console.warn("perfume view counter:", err));
+  }, [details]);
 
   useEffect(() => {
     return () => {
