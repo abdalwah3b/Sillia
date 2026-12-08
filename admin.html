@@ -255,8 +255,7 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
       </div>
 
       <div class="filters" id="orderStatusFilters">
-        <button class="on" data-st="all">الكل</button>
-        <button data-st="new">جديد</button>
+        <button class="on" data-st="new">جديد</button>
         <button data-st="confirmed">مؤكد</button>
         <button data-st="preparing">قيد التجهيز</button>
         <button data-st="shipped">خرج للتوصيل</button>
@@ -776,7 +775,7 @@ let allOrders = [];
 let allPerfumes = [];
 let deliveryCities = [...DEFAULT_CITIES];
 let deliveryFeesMap = {};
-let activeOrderStatus = "all";
+let activeOrderStatus = "new";
 let activePerfumeCat = "all";
 let listenersStarted = false;
 let initialOrdersLoaded = false;
@@ -1185,7 +1184,7 @@ function renderOrders() {
 
   const filtered = allOrders.filter(o => {
     const st = o.status || "new";
-    if (activeOrderStatus !== "all" && st !== activeOrderStatus) return false;
+    if (st !== activeOrderStatus) return false;
     if (q) {
       const hay = [o.ref, o.id, o.customer?.name, o.customer?.phone].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
