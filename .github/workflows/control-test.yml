@@ -1,0 +1,59 @@
+name: Sillia Control browser checks
+on:
+  push:
+    branches: [control-20261229]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install -q playwright
+          python -u <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re
+          s=open('admin.html').read()
+          s=re.sub('^import .*$', '',s,flags=re.M)
+          s=s.replace('const app = initializeApp',"""const initializeApp=()=>({}), getAuth=()=>({currentUser:{uid:'test'}}), getFirestore=()=>({}),getMessaging=()=>null,
+          onAuthStateChanged=(auth,fn)=>queueMicrotask(()=>fn(auth.currentUser)), doc=(d,k,n)=>k+'/'+n,collection=(db,k)=>k,query=k=>k,orderBy=()=>{},serverTimestamp=()=>null,setDoc=async(k,v)=>{window.saved=v},onSnapshot=(k,...a)=>{
+          const handler=a.find(x=>typeof x==='function');
+          const data={id:'x',name:'Rose',price:100,inStock:true,viewsCount:4};
+          const order={customer:{name:'Test',phone:'0911111111',city:'البيضاء'},payment:'cash',ref:'SIL-TEST',status:'delivered',items:[{...data,qty:2}],subtotal:200,total:210,deliveryFee:10,createdAt:{toDate:()=>new Date()}};
+          handler({exists:()=>true,data:()=>({}),docs:[{id:'x',data:()=>k==='orders'?order:data}]})};
+          const app = initializeApp""")
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           p=b.new_page(viewport={'width':360,'height':800});p.set_default_timeout(1600)
+           errors=[]
+           p.on('pageerror',lambda e:(errors.append(e.message),print('ERROR',e)))
+           p.on('dialog',lambda d:d.accept())
+           p.route('**/*',lambda r:r.fulfill(body=s,content_type='text/html') if r.request.url=='https://localhost/' else r.abort())
+           p.goto('https://localhost/')
+           p.wait_for_timeout(300)
+           p.screenshot(path='home.png')
+           print(p.locator('#overview').inner_text()[:145])
+           for v in ['orders','finance','perfumes','more','people','shipping','deals','settings','track','delivery','visits']:
+            if p.locator('[data-t="'+v+'"]').count():p.click('[data-t="'+v+'"]')
+            else:
+             p.click('[data-t=more]');p.click('#links [data-go2="'+v+'"]')
+            p.wait_for_timeout(240)
+            assert p.locator('#tab-'+v).is_visible(),v
+            if p.evaluate('document.body.scrollWidth>innerWidth'):print("overflow",v,p.evaluate("document.body.scrollWidth"))
+           p.click('[data-t=finance]');p.click('#tab-finance summary');p.fill('[data-cost]','60');p.keyboard.press('Tab')
+           p.fill('[name=amount]','15');p.click('#expense button');print(p.inner_text('#summary')[:140]);assert '65 د.ل' in p.inner_text('#summary')
+           p.click('[data-t=orders]');p.click('#manualBtn')
+           for k,v in [('name','Test'),('phone','0911111111'),('address','Test')]:p.fill('#addOrder [name='+k+']',v)
+           p.select_option('#town',label='بنغازي');p.select_option('#lines select','x');assert '120' in p.inner_text('#quote');assert '1' in p.inner_text('#duplicate')
+           p.click('#addOrder .btn');assert p.evaluate('window.saved.total')==120
+           p.click('[data-t=more]');p.click('[data-go2=deals]')
+           p.fill('[name=percent]','20');p.fill('[name=end]','2030-01-01');p.click('#offer button')
+           assert p.evaluate('window.saved.offers[0].percent')==20
+           assert not errors
+           print('OK')
+          
+          PY
