@@ -18,7 +18,9 @@ jobs:
           from playwright.sync_api import sync_playwright
           import re
           import os
-          s=open('android-view.html' if os.path.exists('android-view.html') else 'admin.html').read()
+          s=open('android-view.html').read()
+          s=s.replace('const app = initializeApp','''window.events=[];window.prompt=(cmd,payload)=>{events.push(cmd);return cmd==='orders:state'?'[true,false,0]':'ok'};
+          const app = initializeApp''')
           s=re.sub('^import .*$', '',s,flags=re.M)
           s=s.replace('const app = initializeApp',"""const initializeApp=()=>({}), getAuth=()=>({currentUser:{uid:'test'}}), getFirestore=()=>({}),getMessaging=()=>null,
           onAuthStateChanged=(auth,fn)=>queueMicrotask(()=>fn(auth.currentUser)), doc=(d,k,n)=>k+'/'+n,collection=(db,k)=>k,query=k=>k,orderBy=()=>{},serverTimestamp=()=>null,setDoc=async(k,v)=>{window.saved=v},onSnapshot=(k,...a)=>{
@@ -63,6 +65,11 @@ jobs:
            p.click('[data-t=more]');p.click('[data-go2=deals]')
            p.fill('[name=percent]','20');p.fill('[name=end]','2030-01-01');p.click('#offer button')
            assert p.evaluate('window.saved.offers[0].percent')==20
+           if p.locator('#askNotify').count():
+            p.click('[data-t=more]');p.click('#links [data-go2=settings]')
+            p.click('#askNotify');p.click('#testNotify');p.click('#phoneSettings')
+            assert p.evaluate("['orders:feed','orders:enable','orders:test','orders:settings'].every(x=>events.includes(x))")
+            print('NOTIFICATIONS UI OK')
            assert not errors
            print('OK')
           
