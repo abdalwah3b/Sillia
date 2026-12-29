@@ -692,26 +692,11 @@ body #adminNav svg{width:22px;height:22px;stroke-width:1.5}
 
       <div class="card">
         <h3 style="margin:0 0 6px;font-size:17px;font-weight:800;color:var(--burgundy)">تنبيهات الطلبات</h3>
-        <p class="muted" style="margin:0 0 10px">تظهر تنبيهات الطلبات الجديدة أثناء فتح التطبيق..</p>
-
-        <div class="setting-row install-settings">
-          <div>
-            <strong>تثبيت كتطبيق مستقل على الجهاز</strong>
-            <span>إضافة أيقونة Sillia Admin إلى الشاشة الرئيسية</span>
-          </div>
-          <button class="btn setting-control" type="button" id="settingsInstallBtn">تثبيت التطبيق</button>
-        </div>
-
-        <div class="setting-row install-settings">
-          <div>
-            <strong>إشعارات النظام الفورية (Push)</strong>
-            <span>تفعيل إذن الإشعارات وربط هذا الجهاز لاستقبال تنبيهات الطلبات الجديدة</span>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <span class="pill" id="pushStatusBadge">غير مفعّل</span>
-            <button class="ghost" type="button" id="enablePushBtn">تفعيل الإشعارات</button>
-          </div>
-        </div>
+        <p id="permLabel" role="status">بانتظار اتصال الطلبات</p>
+<p id="cloudLabel" class="muted">الفحص الدوري يعمل بعد السماح بالإشعارات. قد يتأخر حسب البطارية والإنترنت.</p>
+<div class="duo"><button class="btn" id="askNotify">تفعيل الإشعارات</button><button class="ghost" id="testNotify">اختبار محلي</button></div>
+<button class="ghost" id="phoneSettings">إعدادات إشعارات الهاتف</button>
+<p id="lastRead" class="muted"></p>
       </div>
 
       <div class="card">
@@ -1097,7 +1082,6 @@ async function triggerInstallPrompt() {
   }
 }
 $("installAppBtn").addEventListener("click", triggerInstallPrompt);
-$("settingsInstallBtn").addEventListener("click", triggerInstallPrompt);
 
 let editingId = null;
 let returnScrollY = null;
@@ -1324,7 +1308,30 @@ $("loginForm").addEventListener("submit", async e => {
   }
 });
 
-function handleLogout() { signOut(auth); }
+function handleLogout() { prompt('orders:logout','');signOut(auth); }
+window.storeToken=async token=>{
+ const u=auth.currentUser;if(!u)return;
+ if(!token){$('cloudLabel').textContent='تعذّر تسجيل الهاتف في FCM. تحقق من خدمات Google Play.';return}
+ try{
+  const key='device-'+u.uid;
+  if(localStorage.getItem(key)!==token){
+    await setDoc(doc(db,'admin_devices',u.uid),{uid:u.uid,email:u.email||'',androidToken:token,androidUpdatedAt:serverTimestamp()},{merge:true});
+    localStorage.setItem(key,token);
+  }
+  $('cloudLabel').textContent='تم تسجيل الجهاز في Firebase. الإرسال الفوري يحتاج إلى خادم مفعّل.';
+ }catch{$('cloudLabel').textContent='تعذر حفظ تسجيل الجهاز في Firebase.'}
+};
+window.showAlerts=()=>{
+ if(!auth.currentUser)return;
+ const [allowed,open,last]=JSON.parse(prompt('orders:state','')||'[false,false,0]');
+ $('permLabel').textContent=allowed?'إشعارات الهاتف مسموحة':'اسمح للتطبيق بعرض إشعارات الطلبات';
+ $('lastRead').textContent=last?'آخر فحص للطلبات · '+new Date(last).toLocaleString('ar-LY'):'بانتظار التحديث';
+ if(open)$('bell').click();
+};
+$('askNotify').onclick=()=>prompt('orders:enable','');
+$('phoneSettings').onclick=()=>prompt('orders:settings','');
+$('testNotify').onclick=()=>{if(prompt('orders:test','')!=='ok')showToast('فعّل الإشعارات أولًا')};
+
 $("logoutBtn").addEventListener("click", handleLogout);
 $("settingsLogoutBtn").addEventListener("click", handleLogout);
 
@@ -1555,6 +1562,7 @@ function refreshPanel(){drawHome();drawAccounts();drawCosts();drawPeople();drawS
 
 
 onAuthStateChanged(auth, user => {
+  if(!user)prompt('orders:logout','');
   if(!user && listenersStarted){location.reload();return}
   $("loginView").classList.toggle("hidden", !!user);
   $("appView").classList.toggle("hidden", !user);
@@ -1957,6 +1965,10 @@ function startListeners() {
   onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), {includeMetadataChanges:true}, snap => {
     const nextOrders = snap.docs.map(d => ({ ...d.data(), id:d.id }));
     if(snap.metadata?.hasPendingWrites)return;
+    if(auth.currentUser&&!snap.metadata?.fromCache){
+      prompt('orders:feed',JSON.stringify([auth.currentUser.uid,nextOrders.slice(0,50).map(o=>[o.id,Math.trunc(o.createdAt?.toMillis?.()||0),o.status==='new'])]));
+      window.showAlerts();
+    }
     const nextIds = new Set(nextOrders.map(o => o.id));
     if (initialOrdersLoaded) {
       const hasNew = nextOrders.some(o => !knownOrderIds.has(o.id));
