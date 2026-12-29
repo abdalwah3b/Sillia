@@ -35,7 +35,14 @@ jobs:
            p.route('**/*',lambda r:r.fulfill(body=s,content_type='text/html') if r.request.url=='https://localhost/' else r.abort())
            p.goto('https://localhost/')
            p.wait_for_timeout(300)
-           p.screenshot(path='home.png')
+           import base64
+           for width in (320,360,412,1024):
+            p.set_viewport_size({'width':width,'height':800})
+            print('CHECK',width,p.evaluate("document.querySelector('#overview').offsetHeight"),p.evaluate("document.querySelector('header').offsetHeight"),p.evaluate("document.body.scrollWidth"))
+            if width==360:
+             shot=base64.b64encode(p.screenshot(type='jpeg',quality=62)).decode()
+             for i in range(0,len(shot),3000):print('HOMEIMG'+shot[i:i+3000])
+           p.set_viewport_size({'width':360,'height':800})
            print(p.locator('#overview').inner_text()[:145])
            for v in ['orders','finance','perfumes','more','people','shipping','deals','settings','track','delivery','visits']:
             if p.locator('[data-t="'+v+'"]').count():p.click('[data-t="'+v+'"]')
@@ -43,6 +50,8 @@ jobs:
              p.click('[data-t=more]');p.click('#links [data-go2="'+v+'"]')
             p.wait_for_timeout(240)
             assert p.locator('#tab-'+v).is_visible(),v
+            if v=='orders':
+             print('CHECK FIRST ORDER Y',p.locator('#ordersList').bounding_box()['y'])
             if p.evaluate('document.body.scrollWidth>innerWidth'):print("overflow",v,p.evaluate("document.body.scrollWidth"))
            p.click('[data-t=finance]');p.click('#tab-finance summary');p.fill('[data-cost]','60');p.keyboard.press('Tab')
            p.fill('[name=amount]','15');p.click('#expense button');print(p.inner_text('#summary')[:140]);assert '65 د.ل' in p.inner_text('#summary')
