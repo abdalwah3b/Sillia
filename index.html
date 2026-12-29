@@ -763,6 +763,7 @@ const STATUS_MAP = {
   preparing: { label: "قيد التجهيز والشحن", step: 2 },
   shipped: { label: "خرج للتوصيل", step: 2 },
   delivered: { label: "تم التسليم", step: 3 },
+  returned:{label:"مرتجع",step:-1},deferred:{label:"مؤجل",step:-1},
   cancelled: { label: "ملغي", step: -1 },
 };
 const TRACK_STEPS = ["مستلم", "مؤكد", "قيد التوصيل", "مُسلّم"];
@@ -1288,6 +1289,10 @@ function NoteNetwork({ notes }) {
 
 function App() {
   const [products, setProducts] = useState([]);
+  const [offers,setOffers]=useState([]);
+  const [promo,setPromo]=useState("");
+  const [clock,setClock]=useState(Date.now());
+  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),60000);return ()=>clearInterval(timer)},[]);
   const [deliveryFees, setDeliveryFees] = useState(BOHRAT_FEES);
   const [cities, setCities] = useState(Object.keys(BOHRAT_FEES));
   const [saving, setSaving] = useState(false);
@@ -1307,6 +1312,9 @@ function App() {
     if (!FDB) return;
     try {
       if (!sessionStorage.getItem("sillia_visit_counted")) {
+        const origin=(new URLSearchParams(location.search).get("utm_source")||document.referrer||"").toLowerCase();
+        const channel=/instagram|^ig$/.test(origin)?"instagram":/facebook|^fb$/.test(origin)?"facebook":/tiktok|^tt$/.test(origin)?"tiktok":"other";
+        FDB.collection("analytics").doc("site_stats").set({["from_"+channel]:firebase.firestore.FieldValue.increment(1)},{merge:true}).catch(()=>{});
         FDB.collection("analytics")
           .doc("site_stats")
           .set(
@@ -1343,6 +1351,7 @@ function App() {
         (s) => {
           const data = s.exists ? s.data() : {};
           const custom = data.tariffVersion === BOHRAT_VERSION && Array.isArray(data.cities);
+          setOffers(Array.isArray(data.offers)?data.offers:[]);
           setDeliveryFees(custom ? data.fees || {} : BOHRAT_FEES);
           setCities(custom ? data.cities : Object.keys(BOHRAT_FEES));
         },
@@ -1561,7 +1570,17 @@ function App() {
   const cartProducts = useMemo(() => products.filter((p) => cart[p.id]), [products, cart]);
   const cartCount = useMemo(() => Object.values(cart).reduce((s, n) => s + n, 0), [cart]);
   const cartTotal = useMemo(() => cartProducts.reduce((s, p) => s + p.price * cart[p.id], 0), [cartProducts, cart]);
-  const receiptLink = `https://wa.me/${WA}?text=${encodeURIComponent(`مرحباً، هذا إيصال تحويل لطلبي بقيمة ${fmt(cartTotal + (hasFee ? deliveryFee : 0))} د.ل`)}`;
+  const checkDeal=now=>{
+    const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Tripoli"}).format(new Date(now));
+    const active=offers.filter(a=>a&&a.start<=day&&a.end>=day&&Number.isInteger(a.percent)&&a.percent>0&&a.percent<=100);
+    const code=promo.trim().toUpperCase();
+    const best=active.filter(a=>!a.code||a.code===code).sort((a,b)=>b.percent-a.percent)[0];
+    const discount=Math.round(cartTotal*(best?.percent||0)*10)/1000;
+    return {discount,valid:!code||active.some(a=>a.code===code),best}
+  };
+  const deal=checkDeal(clock);
+  const discounted=Math.round((cartTotal-deal.discount)*1000)/1000;
+  const receiptLink = `https://wa.me/${WA}?text=${encodeURIComponent(`مرحباً، هذا إيصال تحويل لطلبي بقيمة ${fmt(discounted + (hasFee ? deliveryFee : 0))} د.ل`)}`;
 
   const addToCart = (id, sourceEl, perfObj) => {
     setCart((c) => ({ ...c, [id]: (c[id] || 0) + 1 }));
@@ -1604,7 +1623,9 @@ function App() {
       return;
     }
     const fee = hasFee ? deliveryFee : null;
-    const total = cartTotal + (fee || 0);
+    const current=checkDeal(Date.now());
+    if(!current.valid||current.discount!==deal.discount){setClock(Date.now());setFormError("راجع كود الخصم والإجمالي قبل التأكيد.");return}
+    const total = Math.round((discounted + (fee || 0))*1000)/1000;
     const ref = "SIL-" + Date.now().toString(36).toUpperCase().slice(-6);
     const mapUrl = geo ? `https://www.google.com/maps?q=${geo.lat},${geo.lng}` : "";
     const orderItems = cartProducts.map((p) => ({ id: p.id, name: p.name, qty: cart[p.id], price: p.price }));
@@ -1614,7 +1635,8 @@ function App() {
       status: "new",
       payment: payment === PAY_BANK ? "bank" : "cash",
       count: orderItems.reduce((s, it) => s + (it.qty || 0), 0),
-      subtotal: cartTotal,
+      subtotal: discounted,
+      ...(deal.discount?{discount:deal.discount,coupon:deal.best.code||"عرض تلقائي"}:{}),
       deliveryFee: fee,
       total,
       items: orderItems,
@@ -1658,7 +1680,8 @@ function App() {
       "تفاصيل الطلب:",
       ...orderItems.map((it) => `- ${it.name} × ${it.qty} (${fmt(it.price * it.qty)} د.ل)`),
       "",
-      `المجموع: ${fmt(cartTotal)} د.ل`,
+      ...(deal.discount?[`الخصم: ${fmt(deal.discount)} د.ل`]:[]),
+      `المجموع: ${fmt(discounted)} د.ل`,
       `التوصيل: ${fee === null ? "يُحدد لاحقاً" : fmt(fee) + " د.ل"}`,
       `الإجمالي: ${fmt(total)} د.ل`,
     ];
@@ -1666,7 +1689,7 @@ function App() {
     const receiptUrl = `https://wa.me/${WA}?text=${encodeURIComponent(`مرحباً، هذا إيصال تحويل لطلبي رقم ${ref} بقيمة ${fmt(total)} د.ل`)}`;
 
     setSaving(false);
-    setCart({});
+    setPromo("");setCart({});
     setTrackCode(ref);
     setOrderDone({ ref, total, payment, waUrl, receiptUrl });
   }
@@ -2006,8 +2029,11 @@ function App() {
                 </div>
               )}
               <div className="checkout-total"><span>مجموع المنتجات</span><strong>{fmt(cartTotal)} د.ل</strong></div>
+              {(offers.some(a=>a?.code)||promo)&&<label>كود الخصم (اختياري)<input maxLength={24} value={promo} onChange={e=>setPromo(e.target.value)} placeholder="أدخل الكود هنا"/></label>}
+              {!deal.valid&&<small role="alert">الكود غير ساري، صحّحه أو امسحه للمتابعة.</small>}
+              {deal.discount>0&&<div className="checkout-total"><span>خصم {deal.best.percent}% {deal.best.code||"تلقائي"}</span><strong>−{fmt(deal.discount)} د.ل</strong></div>}
               <div className="checkout-total"><span>سعر التوصيل</span><strong>{!cityPick ? "اختر المدينة أولاً" : hasFee ? `${fmt(deliveryFee)} د.ل` : "سيُحدد لاحقاً"}</strong></div>
-              <div className="checkout-total checkout-grand"><span>الإجمالي</span><strong>{fmt(cartTotal + (hasFee ? deliveryFee : 0))} د.ل</strong></div>
+              <div className="checkout-total checkout-grand"><span>الإجمالي</span><strong>{fmt(discounted + (hasFee ? deliveryFee : 0))} د.ل</strong></div>
               {formError && <p className="form-error" role="alert">{formError}</p>}
               <p className="preview-note">عند التأكيد يُسجَّل طلبك لدى المتجر ويظهر في لوحة التحكم.</p>
               <button className="button button-wide" type="submit" disabled={saving}>{saving ? "جارٍ تسجيل الطلب…" : "تأكيد الطلب"} <Icon name="arrowUp" size={17} /></button>
