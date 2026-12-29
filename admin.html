@@ -207,19 +207,53 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
   .order-actions{width:100%}
   .order-actions select{flex:1}
 }
+
+#adminNav{position:fixed;inset:auto 0 0;z-index:90;background:var(--card);border-radius:20px 20px 0 0;padding:7px 4px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 -5px 28px #3915230d;margin:auto;max-width:730px}
+#adminNav .tab{border-radius:15px;font-size:13px;padding:6px 0;min-width:0;display:grid;justify-items:center;gap:4px}
+#adminNav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#adminNav.hidden,.hidden,#paper{display:none!important}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+#appView>div:not(.hidden){animation:enter .22s ease-out}
+@keyframes enter{from{opacity:.5;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){#appView>div{animation:none!important}}
+#period,#month{width:auto;max-width:52%}
+.duo,.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.duo>*{min-width:0;margin:0}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles>div,#links button{background:var(--card);padding:17px;border:1px solid var(--line);border-radius:18px;text-align:right;color:var(--ink);font:inherit}
+.tiles b{display:block;font-size:21px;margin-top:8px}
+.tiles>div:first-child{background:linear-gradient(120deg,#481322,#802f44);color:#fffaf3}
+#links button{cursor:pointer;font-weight:700;display:flex;justify-content:space-between}
+#links button:hover{border-color:var(--burgundy)}
+#appView .card{border-radius:19px;box-shadow:0 4px 22px #4a142008;margin-top:12px;overflow-wrap:anywhere}
+#appView .card h3{margin:0 0 14px}
+#appView button,#appView .ghost,summary{min-height:42px;cursor:pointer}
+#appView :is(input,select){min-width:0;max-width:100%}
+#appView .ghost{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#appView small{line-height:1.7}
+#bars{height:168px;display:flex;align-items:end;justify-content:space-between;gap:3px}
+#bars span{flex:1;text-align:center;font-size:12px;min-width:0}
+#bars i{display:block;margin:6px auto;border-radius:6px;width:65%;background:var(--burgundy-soft)}
+#bars span:last-child i{background:var(--burgundy)}
+.entry{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0}
+.entry:last-child{border:0}
+.entry input{max-width:120px!important}
+.entry img{width:42px;height:50px;object-fit:contain;border-radius:9px}
+#manual{width:min(94vw,630px);max-height:87dvh;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:21px}
+#manual::backdrop{background:#23091488}
+#lines>div{display:grid;grid-template-columns:minmax(0,1fr) 70px 42px;gap:6px;margin:10px 0}
+#duplicate{color:var(--burgundy);font-weight:bold}
+#toast{z-index:110;bottom:102px}
+@media(max-width:680px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tiles>div{padding:13px}.tiles b{font-size:18px}.duo:not(#links){grid-template-columns:1fr}#appView .order-actions{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}#adminNav .tab{font-size:12px}header{padding:10px 13px}.logo{font-size:21px}.logo span{font-size:12px}#appView .card{padding:15px}#appView input,#appView select{font-size:16px}}
+@media print{body>*:not(.wrap),.wrap>*:not(#appView),#appView>*:not(#paper),#adminNav{display:none!important}#paper{display:block!important;color:#481322;background:white}#paper h1{letter-spacing:5px}body{padding:0}}
+
 </style>
 </head>
 <body>
 <header>
   <div class="logo">SILLIA<span>لوحة الإدارة</span></div>
   <nav class="tabbar hidden" id="adminNav">
-    <button class="tab on" data-t="orders">الطلبات</button>
-    <button class="tab" data-t="perfumes">العطور</button>
-    <button class="tab" data-t="visits">الزيارات</button>
-    <button class="tab" data-t="delivery">التوصيل والمدن</button>
-    <button class="tab" data-t="track">متابعة الطلب</button>
-    <button class="tab" data-t="settings">الإعدادات</button>
-  </nav>
+<button class="tab" data-t="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>الرئيسية</button><button class="tab" data-t="orders"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7H19L21 21H3ZM9 9V6A3 3 0 0 1 15 6V9"/></svg>الطلبات</button><button class="tab" data-t="perfumes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H15V7H9ZM7 7H17L20 11V21H4V11ZM9 14H15"/></svg>العطور</button><button class="tab" data-t="finance"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21H21M5 17V12M12 17V4M19 17V8"/></svg>الحسابات</button><button class="tab" data-t="more"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H20"/></svg>المزيد</button>  </nav>
   <div class="hact">
     <button id="installAppBtn" class="install-btn" type="button" title="تثبيت التطبيق على الجهاز">تثبيت</button>
     <a href="./index.html" target="_blank" rel="noopener" title="معاينة المتجر">المتجر ↗</a>
@@ -242,7 +276,31 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
 
   <section id="appView" class="hidden">
 
-    <div id="tab-orders">
+    <div id="tab-home" class="hidden">
+<div class="row"><h2>نظرة عامة</h2><select aria-label="فترة التقرير" id="period"><option value="1">اليوم</option><option value="7">آخر 7 أيام</option><option value="month" selected>هذا الشهر</option><option value="prev">الشهر الماضي</option><option value="all">كل الفترات</option></select></div>
+<div id="overview"></div>
+<div class="duo"><div class="card"><h3>مبيعات آخر ٧ أيام</h3><div id="bars"></div></div><div class="card"><h3>الأكثر مبيعًا في الفترة</h3><div id="best"></div></div></div>
+<div class="card"><h3>مصادر الزيارات</h3><div id="origins"></div><small>منذ بدء تسجيل المصدر، حسب رابط الحملة أو الموقع المُحيل.</small></div>
+</div>
+<div id="tab-finance" class="hidden"><div class="row"><h2>الحسابات</h2><button class="ghost" id="csv">تصدير التقرير</button></div>
+<p class="muted">التكاليف والمصاريف وتسويات الشحن محفوظة على هذا المتصفح لحسابك فقط. نزّل نسخة خاصة قبل مسح بياناته أو تغيير الجهاز.</p>
+<div class="row"><input id="month" aria-label="شهر الحسابات" type="month"><button class="ghost" id="backup">نسخة احتياطية</button><button class="ghost" id="restore">استعادة</button><input type="file" id="loadBook" class="hidden" accept=".json"></div>
+<div id="summary"></div>
+<details class="card"><summary>تكلفة شراء العطور</summary><p>أدخل سعر الوحدة. يُستخدم السعر للطلبات السابقة غير المسعّرة، وتُثبّت التكلفة عند التسليم أو عند إدخالها لأول مرة لطلب مُسلّم.</p><input id="findCost" placeholder="ابحث باسم العطر أو الدار"><div id="costs"></div></details>
+<div class="card"><h3>المصاريف</h3><form id="expense" class="duo"><input type="date" required name="day" aria-label="التاريخ"><select name="type"><option>إعلانات</option><option>تغليف</option><option>مرتجعات</option><option>أخرى</option></select><input type="number" name="amount" min="0.001" step=".001" required placeholder="القيمة بالدينار"><button class="btn">تسجيل المصروف</button></form><div id="outlays"></div></div>
+<div class="card"><h3>تفاصيل الطلبات المُسلّمة</h3><div id="profits"></div></div></div>
+<div id="tab-more" class="hidden"><h2>إدارة المتجر</h2><div id="links" class="duo"><button data-go2="people">الزبائن <span>←</span></button><button data-go2="shipping">الشحن والتحصيل <span>←</span></button><button data-go2="deals">العروض <span>←</span></button><button data-go2="visits">الزيارات <span>←</span></button><button data-go2="delivery">أسعار التوصيل <span>←</span></button><button data-go2="track">متابعة طلب <span>←</span></button><button data-go2="settings">الإعدادات <span>←</span></button></div></div>
+<div id="tab-people" class="hidden"><h2>الزبائن</h2><input type="search" id="peopleQuery" placeholder="اسم الزبون أو رقم الهاتف"><div id="peopleList"></div></div>
+<div id="tab-shipping" class="hidden"><h2>البحيرات السبع</h2><p>أدخل رقم الشحنة بعد تسجيلها لدى الشركة. حدّث حالة الطلب يدويًا من الطلبات وسجّل التحصيل هنا.</p>
+<div class="row"><a class="ghost" target="_blank" rel="noopener" href="https://bohrat.ly/store/info">متابعة الشحنات ↗</a><a class="ghost" target="_blank" rel="noopener" href="https://bohrat.ly/store/prices">تعرفة الشركة ↗</a><button class="ghost" data-go2="delivery">تعديل الأسعار</button></div>
+<div id="due"></div><input id="shipQuery" placeholder="رقم الشحنة أو الطلب أو اسم الزبون"><div id="shipList"></div></div>
+<div id="tab-deals" class="hidden"><h2>العروض وأكواد الخصم</h2><div class="card"><p>خصم على العطور فقط، يسري بتوقيت ليبيا. الأكواد ترويجية عامة، ويُطبّق أكبر خصم مؤهل دون جمع الخصومات.</p>
+<form id="offer" class="duo"><label>الكود، اتركه فارغًا لعرض تلقائي<input name="code" maxlength="24" pattern="[a-zA-Z0-9_]{1,24}" placeholder="SILLIA10"></label><label>نسبة الخصم %<input name="percent" type="number" required min="1" max="100"></label><label>البداية<input name="start" type="date" required></label><label>آخر يوم<input name="end" type="date" required></label><button class="btn">نشر العرض</button></form></div><div id="offers"></div></div>
+<dialog id="manual"><div class="row"><h2>طلب يدوي</h2><button class="ghost" onclick="this.closest('dialog').close()">إغلاق</button></div>
+<form id="addOrder"><div class="duo"><input required name="name" placeholder="اسم الزبون"><input name="phone" type="tel" required placeholder="رقم الهاتف"><select id="town" required name="city"></select><input name="address" required placeholder="العنوان بالتفصيل"><select name="source"><option>إنستغرام</option><option>فيسبوك</option><option>واتساب</option><option>هاتف</option></select><select name="payment"><option value="cash">كاش عند الاستلام</option><option value="bank">تحويل مصرفي</option></select></div>
+<div id="duplicate" role="status"></div><div id="lines"></div><button class="ghost" type="button" id="plus">+ عطر آخر</button><p id="quote"></p><button class="btn">حفظ الطلب</button></form></dialog>
+<div id="paper"></div>
+<div id="tab-orders">
       <div class="section-head">
         <div>
           <h2>إدارة الطلبات <span class="pill" id="ordersCountBadge">0</span></h2>
@@ -250,11 +308,11 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
         </div>
       </div>
 
-      <div class="stats-grid" id="orderStats">
+      <button class="btn" id="manualBtn">+ تسجيل طلب يدوي</button><div class="stats-grid" id="orderStats">
         <div class="stat-box"><small>إجمالي الطلبات</small><b id="stTotalOrders">0</b></div>
         <div class="stat-box"><small>طلبات جديدة</small><b id="stNewOrders">0</b></div>
         <div class="stat-box"><small>قيد التجهيز / الشحن</small><b id="stPrepOrders">0</b></div>
-        <div class="stat-box"><small id="stRevenueLabel">إجمالي المبيعات (غير الملغاة)</small><b id="stRevenue">0 د.ل</b></div>
+        <div class="stat-box"><small id="stRevenueLabel">قيمة العطور دون المرتجع والملغي</small><b id="stRevenue">0 د.ل</b></div>
       </div>
 
       <div class="filters" id="orderStatusFilters">
@@ -263,7 +321,7 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
         <button data-st="preparing">قيد التجهيز</button>
         <button data-st="shipped">خرج للتوصيل</button>
         <button data-st="delivered">تم التسليم</button>
-        <button data-st="cancelled">ملغي</button>
+        <button data-st="deferred">مؤجل</button><button data-st="returned">مرتجع</button><button data-st="cancelled">ملغي</button><button data-st="all">الكل</button>
       </div>
 
       <div class="toolbar">
@@ -383,7 +441,7 @@ footer{text-align:center;color:var(--ivory);font-size:13px;padding:24px 22px;bac
       <div id="perfumeList"><div class="empty-box">جاري تحميل العطور...</div></div>
     </div>
 
-    <div id="tab-visits" class="hidden">
+    <div id="tab-visits" class="hidden"><details class="card"><summary>أكثر العطور مشاهدة مقابل المبيعات منذ البداية</summary><div id="interest"></div></details>
       <div class="section-head">
         <div>
           <h2>إحصائيات الزيارات <span class="pill" id="visitsPerfumesCountBadge">0</span></h2>
@@ -592,9 +650,9 @@ const STATUSES = {
   preparing: "قيد التجهيز",
   shipped: "خرج للتوصيل",
   delivered: "تم التسليم",
-  cancelled: "ملغي"
+  returned:"مرتجع", deferred:"مؤجل", cancelled: "ملغي"
 };
-const STATUS_STEP = { new: 0, confirmed: 1, preparing: 2, shipped: 2, delivered: 3, cancelled: -1 };
+const STATUS_STEP = { new: 0, confirmed: 1, preparing: 2, shipped: 2, delivered: 3, returned:-1, deferred:-1, cancelled: -1 };
 const TRACK_STAGES = ["مستلم", "مؤكد", "قيد التوصيل", "مُسلّم"];
 const CATS = { niche: "نيش", designer: "ديزاينر", alt: "بدائل", bakhoor: "بخور" };
 // البحيرات السبع – تعرفة الشحن المحلي من البيضاء، 29 ديسمبر 2026
@@ -770,7 +828,7 @@ const BOHRAT_FEES = {
 };
 const BOHRAT_VERSION = "bohrat-bayda-20261229";
 const DEFAULT_CITIES = Object.keys(BOHRAT_FEES);
-const VALID_TABS = new Set(["orders", "perfumes", "visits", "delivery", "track", "settings"]);
+const VALID_TABS = new Set(["home", "orders", "perfumes", "finance", "more", "people", "shipping", "deals", "visits", "delivery", "track", "settings"]);
 const TAB_STORAGE_KEY = "sillia_admin_active_tab";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -799,7 +857,7 @@ function getSavedTab() {
     const stored = localStorage.getItem(TAB_STORAGE_KEY);
     if (stored && VALID_TABS.has(stored)) return stored;
   } catch (_) {}
-  return "orders";
+  return "home";
 }
 
 function persistTab(tabName) {
@@ -1196,7 +1254,8 @@ $("settingsLogoutBtn").addEventListener("click", handleLogout);
 
 function applyMainTabUI(tabName, shouldScroll = false) {
   const safeTab = VALID_TABS.has(tabName) ? tabName : "orders";
-  document.querySelectorAll("#adminNav .tab").forEach(b => b.classList.toggle("on", b.dataset.t === safeTab));
+  document.querySelectorAll("#adminNav .tab").forEach(b => b.classList.toggle("on", b.dataset.t === (["home","orders","perfumes","finance"].includes(safeTab)?safeTab:"more")));
+  VALID_TABS.forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==safeTab));
   $("tab-orders").classList.toggle("hidden", safeTab !== "orders");
   $("tab-perfumes").classList.toggle("hidden", safeTab !== "perfumes");
   $("tab-visits").classList.toggle("hidden", safeTab !== "visits");
@@ -1206,12 +1265,219 @@ function applyMainTabUI(tabName, shouldScroll = false) {
   if (shouldScroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+const din=v=>v==null?'تكلفة ناقصة':Number(v).toLocaleString('en-US',{maximumFractionDigits:3})+' د.ل';
+const dateLY=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Tripoli'}).format(d);
+const todayLY=()=>dateLY(new Date());
+const orderDay=o=>o.createdAt?.toDate?dateLY(o.createdAt.toDate()):'';
+const sumBy=(arr,fn)=>arr.reduce((v,x)=>v+fn(x),0);
+const net=o=>Number(o.subtotal??(o.total-(o.deliveryFee||0)))||0;
+const qty=i=>Number(i.qty)||1;
+const units=o=>Array.isArray(o.items)?o.items:[];
+const tile=rows=>'<div class="tiles">'+rows.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>';
+const entry=(name,value)=>'<div class="entry"><span>'+esc(name)+'</span><b>'+esc(value)+'</b></div>';
+const blank='لا توجد بيانات لهذه الفترة';
+const emptyBook=()=>({cost:{},locked:{},expenses:[],shipping:{}});
+let ledger=emptyBook(),bookKey='',offerData=[],deliveryReady=false;
+function readBook(user){
+  bookKey='sillia.private.v2.'+user.uid;
+  try{ledger=JSON.parse(localStorage.getItem(bookKey))||emptyBook()}catch{bookKey='';alert('تعذر فتح الحسابات المحلية، لم يتم تعديلها')}
+}
+function saveBook(next){
+  try{if(!bookKey||!auth.currentUser)throw Error();localStorage.setItem(bookKey,JSON.stringify(next));ledger=next;return true}
+  catch{alert('لم يتم الحفظ، تحقق من مساحة المتصفح');return false}
+}
+function lockCosts(b){
+ for(const o of allOrders.filter(o=>o.status==='delivered')){
+  for(const i of units(o)){
+    const k=JSON.stringify([o.id,i.id||i.name]);
+    if(b.locked[k]==null&&Number.isFinite(b.cost[i.id||i.name]))b.locked[k]=b.cost[i.id||i.name];
+  }
+ }
+}
+function pinCosts(){
+ const b=structuredClone(ledger);lockCosts(b);
+ if(Object.keys(b.locked).length!==Object.keys(ledger.locked).length)saveBook(b)
+}
+function purchase(o){
+ const lines=units(o);
+ if(!lines.length)return null;
+ let total=0;
+ for(const i of lines){
+  const c=ledger.locked[JSON.stringify([o.id,i.id||i.name])]??ledger.cost[i.id||i.name];
+  if(!Number.isFinite(c))return null;
+  total+=c*qty(i)
+ }
+ return total
+}
+function margin(o){const c=purchase(o);return c===null?null:net(o)-c}
+function report(test){
+ const rows=allOrders.filter(o=>test(orderDay(o))),done=rows.filter(o=>o.status==='delivered'),ex=ledger.expenses.filter(e=>test(e.day));
+ const revenue=sumBy(done,net),fees=sumBy(done,o=>Number(o.deliveryFee)||0),spent=sumBy(ex,e=>e.amount),missing=done.filter(o=>purchase(o)===null).length;
+ const cost=missing?null:sumBy(done,purchase),profit=missing?null:revenue-cost-spent;
+ return {rows,done,ex,revenue,fees,spent,cost,profit,missing}
+}
+const note=r=>'<small>حسب تاريخ إنشاء الطلب بتوقيت ليبيا. المبيعات بعد الخصم ولا تشمل التوصيل. '+(r.missing?'أكمل تكلفة العطور في '+r.missing+' طلبات لإظهار الربح.':'صافي الربح بعد خصم تكلفة العطور والمصاريف المسجلة.')+'</small>';
+function dates(){
+ const t=todayLY(),d=new Date(t+'T12:00:00Z');d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-1);
+ return {t,prev:dateLY(d).slice(0,7),week:Array.from({length:7},(_,i)=>dateLY(new Date(Date.parse(t+'T12:00:00Z')-(6-i)*86400000)))}
+}
+function drawHome(){
+ const {t,prev,week}=dates(),p=$('period').value;
+ const r=report(d=>p==='all'||(p==='1'?d===t:p==='7'?week.includes(d):d.slice(0,7)===(p==='prev'?prev:t.slice(0,7))));
+ const count=s=>r.rows.filter(o=>(o.status||'new')===s).length;
+ $('overview').innerHTML=tile([['مبيعات العطور',din(r.revenue)],['صافي الربح',din(r.profit)],['الطلبات',r.rows.length],['جديدة',count('new')],['مُسلّمة',r.done.length],['خرجت للتوصيل',count('shipped')],['مرتجعة',count('returned')],['مؤجلة',count('deferred')]])+note(r);
+ const ys=week.map(d=>sumBy(allOrders.filter(o=>o.status==='delivered'&&orderDay(o)===d),net));
+ $('bars').innerHTML=ys.map((v,i)=>'<span title="'+week[i]+'">'+esc(+v.toFixed(2))+'<i style="height:'+Math.max(2,105*v/Math.max(1,...ys))+'px"></i>'+week[i].slice(5).replace('-','/')+'</span>').join('');
+ const sold=new Map();
+ for(const o of r.done)for(const i of units(o))sold.set(i.name,(sold.get(i.name)||0)+qty(i));
+ $('best').innerHTML=[...sold].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>entry(n,v+' قطعة')).join('')||blank;
+ const totals=new Map();
+ for(const o of allOrders.filter(o=>o.status==='delivered'))for(const i of units(o))totals.set(i.id,(totals.get(i.id)||0)+qty(i));
+ $('interest').innerHTML=allPerfumes.filter(a=>getViewsCount(a)>0).sort((a,b)=>getViewsCount(b)-getViewsCount(a)).slice(0,10).map(a=>entry(a.name,getViewsCount(a)+' مشاهدة · '+(totals.get(a.id)||0)+' مبيع')).join('')||blank
+}
+function monthly(){return report(d=>!!d&&d.slice(0,7)===$('month').value)}
+function drawAccounts(){
+ const r=monthly();
+ $('summary').innerHTML=tile([['صافي الربح',din(r.profit)],['المبيعات',din(r.revenue)],['تكلفة البضاعة',din(r.cost)],['المصاريف',din(r.spent)],['التوصيل منفصل',din(r.fees)],['طلبات مُسلّمة',r.done.length]])+note(r);
+ $('profits').innerHTML=r.done.map(o=>entry(o.ref||o.id,'الربح قبل المصاريف · '+din(margin(o)))).join('')||blank;
+ $('outlays').innerHTML=r.ex.map(e=>'<div class="entry">'+esc(e.day+' · '+e.type+' · '+din(e.amount))+'<button class="ghost" data-exp="'+esc(e.id)+'">حذف</button></div>').join('')||blank;
+}
+function drawCosts(){
+ const list=new Map(allPerfumes.map(p=>[p.id,p.name+' · '+(p.house||'')+' '+(p.size||'')]));
+ for(const o of allOrders)for(const i of units(o))if(!list.has(i.id||i.name))list.set(i.id||i.name,i.name);
+ $('costs').innerHTML=[...list].filter(([k,n])=>n.toLowerCase().includes($('findCost').value.trim().toLowerCase())).map(([k,n])=>'<label class="entry">'+esc(n)+'<input type="number" min="0" step=".001" placeholder="الجملة" data-cost="'+esc(k)+'" value="'+esc(ledger.cost[k]??'')+'"></label>').join('')||blank
+}
+$('findCost').oninput=drawCosts;
+$('costs').onchange=e=>{
+ const el=e.target,key=el.dataset.cost;if(!key||!el.checkValidity()||el.value==='')return drawCosts();
+ const b=structuredClone(ledger);b.cost[key]=Number(el.value);lockCosts(b);if(saveBook(b)){drawAccounts();drawHome();renderOrders();showToast('تم حفظ التكلفة على الجهاز')}
+};
+$('month').value=todayLY().slice(0,7);$('month').onchange=drawAccounts;$('period').onchange=drawHome;
+$('expense').elements.day.value=todayLY();
+$('expense').onsubmit=e=>{
+ e.preventDefault();const data=Object.fromEntries(new FormData(e.target));data.amount=Number(data.amount);data.id=crypto.randomUUID();
+ if(saveBook({...ledger,expenses:[data,...ledger.expenses]})){$('month').value=data.day.slice(0,7);e.target.elements.amount.value='';drawAccounts();drawHome()}
+};
+$('outlays').onclick=e=>{const id=e.target.dataset.exp;if(id&&confirm('حذف المصروف؟')&&saveBook({...ledger,expenses:ledger.expenses.filter(x=>x.id!==id)})){drawAccounts();drawHome()}};
+function download(name,data,mime){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('backup').onclick=()=>download('Sillia-'+todayLY()+'.json',JSON.stringify({version:2,uid:auth.currentUser.uid,ledger}),'application/json');
+$('restore').onclick=()=>$('loadBook').click();
+$('loadBook').onchange=async e=>{
+ try{
+ const f=JSON.parse(await e.target.files[0].text()),b=f.ledger;
+ if(f.version!==2||f.uid!==auth.currentUser.uid||!b||![b.cost,b.locked,b.shipping].every(x=>x&&typeof x==='object'&&!Array.isArray(x))||![...Object.values(b.cost),...Object.values(b.locked)].every(n=>Number.isFinite(n)&&n>=0)||!b.expenses.every(x=>typeof x.day==='string'&&typeof x.type==='string'&&Number.isFinite(x.amount)&&x.amount>0)||!Object.values(b.shipping).every(v=>typeof v?.code==='string'&&typeof v.paid==='boolean'))throw Error();
+ if(confirm('استبدال الحسابات المحلية بمحتوى النسخة؟')&&saveBook(b))refreshPanel()
+ }catch{alert('ملف غير صالح أو يخص حسابًا آخر')}e.target.value=''
+};
+$('csv').onclick=()=>{
+ const r=monthly(),rows=[['الشهر',$('month').value],['مبيعات',r.revenue],['توصيل',r.fees],['تكلفة',r.cost],['مصاريف',r.spent],['صافي الربح',r.profit],['الطلب','التاريخ','المبيعات','الشحن','التكلفة','الربح قبل المصاريف'],...r.done.map(o=>[o.ref,orderDay(o),net(o),o.deliveryFee,purchase(o),margin(o)]),['المصروف','التاريخ','القيمة'],...r.ex.map(x=>[x.type,x.day,x.amount])];
+ const cell=x=>'"'+(typeof x==='number'?+x.toFixed(3):String(x??'غير مكتمل').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""'))+'"';
+ download('Sillia-'+$('month').value+'.csv','\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+};
+const phoneKey=n=>String(n||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'').replace(/^(00218|218|0)/,'');
+const historyFor=n=>allOrders.filter(o=>phoneKey(n)&&phoneKey(n)===phoneKey(o.customer?.phone));
+function drawPeople(){
+ const groups=new Map();
+ for(const o of allOrders){const k=phoneKey(o.customer?.phone)||o.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}
+ const q=$('peopleQuery').value.trim();
+ $('peopleList').innerHTML=[...groups.values()].filter(a=>a.some(o=>[o.customer?.name,o.customer?.phone].join(' ').includes(q))).map(a=>{
+ const c=a[0].customer||{},done=a.filter(o=>o.status==='delivered');
+ return '<details class="card"><summary>'+esc(c.name)+' · '+esc(c.phone)+' · '+a.length+' طلبات'+(a.length>1?' · متكرر':'')+'</summary>'+entry('المسلّم / المرتجع',done.length+' / '+a.filter(o=>o.status==='returned').length)+entry('المشتريات دون التوصيل',din(sumBy(done,net)))+a.map(o=>entry(orderDay(o)+' · '+o.ref+' · '+STATUSES[o.status],units(o).map(i=>i.name+' × '+qty(i)).join('، ')+' · '+din(o.total))).join('')+'</details>'
+ }).join('')||blank
+}
+$('peopleQuery').oninput=drawPeople;
+function drawShipping(){
+ const q=$('shipQuery').value.trim(),rows=allOrders.filter(o=>['confirmed','preparing','shipped','delivered','deferred','returned'].includes(o.status));
+ const due=rows.filter(o=>o.status==='delivered'&&o.payment==='cash'&&ledger.shipping[o.id]?.code&&!ledger.shipping[o.id]?.paid);
+ $('due').innerHTML=tile([['تحصيل متوقع بعد الشحن',din(sumBy(due,net))],['شحنات غير مسوّاة',due.length]])+'<small>للطلبات النقدية المُسلّمة برقم شحنة، بعد خصم التوصيل وقبل أي عمولات إضافية.</small>';
+ $('shipList').innerHTML=rows.filter(o=>[o.customer?.name,o.ref,ledger.shipping[o.id]?.code].join(' ').includes(q)).map(o=>{
+ const s=ledger.shipping[o.id]||{};
+ return '<div class="card">'+entry(o.ref+' · '+o.customer?.name,STATUSES[o.status]+' · '+din(o.total))+'<div class="entry"><input aria-label="رقم الشحنة" maxlength="60" placeholder="رقم الشحنة" data-shipment="'+esc(o.id)+'" value="'+esc(s.code)+'"><button class="ghost" data-shipcopy="'+esc(o.id)+'">نسخ للشحن</button>'+(o.status==='delivered'&&o.payment==='cash'&&s.code?'<button class="ghost" data-settle="'+esc(o.id)+'">'+(s.paid?'تم التحصيل · تراجع':'تسجيل التحصيل')+'</button>':'')+'</div></div>'
+ }).join('')||blank
+}
+$('shipQuery').oninput=drawShipping;
+function recordShipment(id,code,paid){
+ const b=structuredClone(ledger);b.shipping[id]={code,paid};if(saveBook(b)){drawShipping();showToast('تم تحديث سجل الشحن المحلي')}
+}
+$('shipList').onchange=e=>{const id=e.target.dataset.shipment;if(id)recordShipment(id,e.target.value.trim(),false)};
+function orderTools(o){
+ const phone=phoneKey(o.customer?.phone),other=historyFor(phone).filter(x=>x.id!==o.id&&orderDay(x)<=orderDay(o)).length;
+ return '<div class="muted">'+esc(o.customer?.source||'المتجر')+' · توصيل '+esc(o.deliveryFee==null?'غير محدد':din(o.deliveryFee))+(other?' · للرقم '+other+' طلبات أخرى':'')+(o.status==='delivered'?' · ربح قبل المصاريف '+esc(din(margin(o))):'')+'</div><div class="entry">'+(phone?'<a class="ghost" href="tel:+218'+phone+'">اتصال</a><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/218'+phone+'">واتساب</a>':'')+'<button class="ghost" data-invoice="'+esc(o.id)+'">طباعة فاتورة</button><button class="ghost" data-shipcopy="'+esc(o.id)+'">نسخ للشحن</button></div>'
+}
+function itemPhoto(i){
+ const url=getPerfumeImage(window._perfumes?.[i.id]);return /^(https:\/\/|data:image\/|\/|\.\/)/i.test(url)?'<img style="height:46px;width:42px;object-fit:contain;vertical-align:middle" loading="lazy" alt="" src="'+esc(url)+'"> ':''
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.go2)return switchMainTab(d.go2);
+ if(d.settle){const s=ledger.shipping[d.settle];if(confirm('تأكيد تغيير حالة التحصيل؟'))recordShipment(d.settle,s.code,!s.paid);return}
+ if(!d.invoice&&!d.shipcopy)return;
+ const o=allOrders.find(o=>o.id===(d.invoice||d.shipcopy));if(!o)return;
+ const c=o.customer||{};
+ if(d.shipcopy){
+ const text=['سيليا · البيضاء',o.ref,c.name,c.phone,c.city,c.address,c.mapUrl,'عدد القطع '+sumBy(units(o),qty),o.payment==='bank'?'تحويل مصرفي، تحقق من المبلغ قبل الشحن':'التحصيل شامل التوصيل '+din(o.total)].filter(Boolean).join('\n');
+ try{await navigator.clipboard.writeText(text);showToast('تم النسخ فقط، لم تُرسل شحنة')}catch{prompt('انسخ بيانات الشحنة',text)}return
+ }
+ $('paper').innerHTML='<h1 dir="ltr">SILLIA</h1><h2>فاتورة طلب</h2>'+entry(o.ref,orderDay(o))+entry(c.name,c.phone)+entry(c.city,c.address)+units(o).map(i=>entry(i.name+' × '+qty(i),din(i.price*qty(i)))).join('')+(o.discount?entry('الخصم',din(o.discount)):'')+entry('العطور',din(net(o)))+entry('التوصيل',o.deliveryFee==null?'غير محدد':din(o.deliveryFee))+entry('الإجمالي',din(o.total))+entry('الدفع',o.payment==='bank'?'تحويل مصرفي':'عند الاستلام')+'<p>sillia.ly</p>';
+ window.print();$('paper').replaceChildren()
+});
+function addLine(){
+ const div=document.createElement('div');div.innerHTML='<select aria-label="العطر" required><option value="">اختر العطر</option>'+allPerfumes.filter(p=>p.inStock!==false).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name+' · '+p.size+' · '+din(p.price))+'</option>').join('')+'</select><input aria-label="الكمية" type="number" min="1" max="99" value="1" required><button type="button" class="ghost" aria-label="إزالة">×</button>';
+ div.querySelector('button').onclick=()=>{div.remove();quote()};$('lines').append(div)
+}
+$('manualBtn').onclick=()=>{
+ if(!deliveryReady)return showToast('انتظر تحميل تعرفة التوصيل');
+ $('town').innerHTML='<option value="">المدينة</option>'+deliveryCities.map(n=>'<option>'+esc(n)+'</option>').join('');
+ $('addOrder').reset();$('lines').replaceChildren();addLine();quote();$('manual').showModal()
+};
+$('plus').onclick=addLine;
+function quote(){
+ const f=$('addOrder'),items=[];
+ for(const row of $('lines').children){const p=allPerfumes.find(p=>p.id===row.querySelector('select').value&&p.inStock!==false);if(p)items.push({id:p.id,name:p.name,price:Number(p.price),qty:Number(row.querySelector('input').value)})}
+ const fee=deliveryFeesMap[$('town').value],subtotal=sumBy(items,i=>i.price*i.qty),total=subtotal+fee;
+ const n=historyFor(f.elements.phone.value).length;
+ $('duplicate').textContent=n?'تنبيه، لهذا الرقم '+n+' طلبات سابقة':'';
+ $('quote').textContent=Number.isFinite(total)?'العطور '+din(subtotal)+' · التوصيل '+din(fee)+' · الإجمالي '+din(total):'اختر مدينة لها سعر توصيل';
+ return {items,subtotal,total,deliveryFee:fee}
+}
+$('addOrder').oninput=quote;
+$('addOrder').onsubmit=async e=>{
+ e.preventDefault();const f=e.target,{name,phone,address,city,payment,source}=Object.fromEntries(new FormData(f)),q=quote();
+ if(!name.trim()||!address.trim()||phoneKey(phone).length!==9||!q.items.length||q.items.length!==$('lines').children.length||!Number.isFinite(q.total))return alert('راجع بيانات الطلب ورقم الهاتف والمدينة والعطور');
+ const ref='SIL-'+crypto.randomUUID().replaceAll('-','').slice(0,6).toUpperCase();
+ const button=e.submitter||f.querySelector('.btn');button.disabled=true;
+ try{await setDoc(doc(db,'orders',ref),{...q,ref,payment,status:'new',count:sumBy(q.items,qty),customer:{name,phone,address,city,source,mapUrl:''},location:null,createdAt:serverTimestamp()});$('manual').close();document.querySelector('[data-st="new"]').click();showToast('تم تسجيل '+ref)}
+ catch{alert('تعذر حفظ الطلب. راجع اتصالك وصلاحيات الإدارة')}finally{button.disabled=false}
+};
+function drawOffers(){
+ $('offers').innerHTML=offerData.map(a=>'<div class="card">'+entry(a.code||'خصم تلقائي',a.percent+'%')+entry(a.start+' — '+a.end,todayLY()>a.end?'انتهى':todayLY()<a.start?'مجدول':'ساري')+'<button class="ghost" data-stop="'+esc(a.id)+'">إلغاء العرض</button></div>').join('')||'لا توجد عروض'
+}
+async function writeOffers(list){
+ if(!deliveryReady)return false;
+ try{await setDoc(doc(db,'settings','delivery'),{offers:list},{merge:true});showToast('تم تحديث العروض');return true}catch{alert('تعذر حفظ العروض');return false}
+}
+$('offer').elements.start.value=todayLY();
+$('offer').onsubmit=async e=>{
+ e.preventDefault();const a=Object.fromEntries(new FormData(e.target));a.code=a.code.trim().toUpperCase();a.percent=Number(a.percent);a.id=crypto.randomUUID();
+ if(!deliveryReady)return alert('انتظر تحميل إعدادات المتجر');
+ if(a.start>a.end||a.end<todayLY()||offerData.some(x=>x.code===a.code&&a.start<=x.end&&a.end>=x.start))return alert('راجع التاريخ وتداخل العروض لنفس الكود');
+ if(confirm('نشر خصم '+a.percent+'% '+(a.code||'لكل الزبائن')+'؟')&&await writeOffers([...offerData,a])){e.target.reset();e.target.elements.start.value=todayLY()}
+};
+$('offers').onclick=e=>{const id=e.target.dataset.stop;if(id&&confirm('إلغاء العرض؟'))writeOffers(offerData.filter(a=>a.id!==id))};
+function refreshPanel(){drawHome();drawAccounts();drawCosts();drawPeople();drawShipping();renderOrders()}
+
+
 onAuthStateChanged(auth, user => {
+  if(!user && listenersStarted){location.reload();return}
   $("loginView").classList.toggle("hidden", !!user);
   $("appView").classList.toggle("hidden", !user);
   $("adminNav").classList.toggle("hidden", !user);
   $("logoutBtn").classList.toggle("hidden", !user);
   if (user) {
+    readBook(user);refreshPanel();
     $("adminEmailLabel").textContent = user.email || "—";
     applyMainTabUI(getSavedTab(), false);
     if (!listenersStarted) { listenersStarted = true; startListeners(); }
@@ -1350,11 +1616,11 @@ function updateOrderStats() {
   const isDeliveredOnly = prefs.salesMode === "delivered_only";
   $("stRevenueLabel").textContent = isDeliveredOnly
     ? "إجمالي المبيعات (تم التسليم)"
-    : "إجمالي المبيعات (غير الملغاة)";
+    : "قيمة العطور دون المرتجع والملغي";
 
   const revenue = allOrders
-    .filter(o => isDeliveredOnly ? o.status === "delivered" : o.status !== "cancelled")
-    .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+    .filter(o => isDeliveredOnly ? o.status === "delivered" : !["returned","cancelled"].includes(o.status))
+    .reduce((sum, o) => sum + net(o), 0);
 
   $("stTotalOrders").textContent = total;
   $("stNewOrders").textContent = newCount;
@@ -1439,7 +1705,7 @@ function renderOrders() {
 
   const filtered = allOrders.filter(o => {
     const st = o.status || "new";
-    if (st !== activeOrderStatus) return false;
+    if (activeOrderStatus!=="all" && st !== activeOrderStatus) return false;
     if (q) {
       const hay = [o.ref, o.id, o.customer?.name, o.customer?.phone].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1452,7 +1718,7 @@ function renderOrders() {
   $("ordersList").innerHTML = filtered.length ? filtered.map(o => {
     const st = o.status || "new";
     const opts = Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${st === k ? "selected" : ""}>${v}</option>`).join("");
-    const mapLink = o.customer?.mapUrl ? ` · <a href="${esc(o.customer.mapUrl)}" target="_blank" rel="noopener" style="color:var(--burgundy);font-weight:700">فتح الخريطة ↗</a>` : "";
+    const mapLink = /^https:\/\//i.test(o.customer?.mapUrl) ? ` · <a href="${esc(o.customer.mapUrl)}" target="_blank" rel="noopener" style="color:var(--burgundy);font-weight:700">فتح الخريطة ↗</a>` : "";
     const dateStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString("ar-LY", { dateStyle: "medium", timeStyle: "short" }) : "";
 
     return `<div class="card">
@@ -1468,11 +1734,11 @@ function renderOrders() {
       </div>
       <div class="muted">${esc(o.customer?.address || "—")}${mapLink}</div>
       <div class="order-items">
-        ${(o.items || []).map(i => `<div>• ${esc(i.name)} × <b>${esc(i.qty)}</b> <span class="muted">(${esc(i.price)} ${esc(prefs.currency)})</span></div>`).join("") || '<span class="muted">لا توجد عناصر</span>'}
+        ${(o.items || []).map(i => `<div>${itemPhoto(i)} ${esc(i.name)} × <b>${esc(i.qty)}</b> <span class="muted">(${esc(i.price)} ${esc(prefs.currency)})</span></div>`).join("") || '<span class="muted">لا توجد عناصر</span>'}
       </div>
       <div class="row">
         <b>المجموع: ${esc(o.total)} ${esc(prefs.currency)} · ${o.payment === "bank" ? "تحويل مصرفي" : "كاش عند الاستلام"}</b>
-        <div class="order-actions">
+        ${orderTools(o)}<div class="order-actions">
           <button class="ghost" type="button" data-track-order="${esc(o.ref || "")}">معاينة الوصل</button>
           <button class="ghost" type="button" data-copy-order="${esc(o.id)}">نسخ الطلب</button>
           <select data-order="${esc(o.id)}" aria-label="حالة الطلب">${opts}</select>
@@ -1506,7 +1772,7 @@ function renderTrackCard(o) {
         <b>${esc(o.customer?.name || "—")}</b> · ${esc(o.customer?.phone || "—")} · ${esc(o.customer?.city || "—")}
       </div>
       <div class="order-items">
-        ${(o.items || []).map(i => `<div>• ${esc(i.name)} × <b>${esc(i.qty)}</b> <span class="muted">(${esc(i.price)} ${esc(prefs.currency)})</span></div>`).join("") || '<span class="muted">لا توجد عناصر</span>'}
+        ${(o.items || []).map(i => `<div>${itemPhoto(i)} ${esc(i.name)} × <b>${esc(i.qty)}</b> <span class="muted">(${esc(i.price)} ${esc(prefs.currency)})</span></div>`).join("") || '<span class="muted">لا توجد عناصر</span>'}
       </div>
       <div class="row">
         <b>الإجمالي: ${esc(o.total)} ${esc(prefs.currency)}</b>
@@ -1595,6 +1861,7 @@ function renderPerfumes() {
 function startListeners() {
   onSnapshot(doc(db, "analytics", "site_stats"), snap => {
     const data = snap.exists() ? (snap.data() || {}) : {};
+    $("origins").innerHTML=Object.entries({instagram:"إنستغرام",facebook:"فيسبوك",tiktok:"تيك توك",other:"أخرى أو مباشرة"}).map(([k,v])=>entry(v,data["from_"+k]??"—")).join("");
     siteVisitsCount = Number(data.totalVisits) || 0;
     updateSiteVisitsStat();
   }, err => {
@@ -1602,8 +1869,9 @@ function startListeners() {
     updateSiteVisitsStat();
   });
 
-  onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
-    const nextOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), {includeMetadataChanges:true}, snap => {
+    const nextOrders = snap.docs.map(d => ({ ...d.data(), id:d.id }));
+    if(snap.metadata?.hasPendingWrites)return;
     const nextIds = new Set(nextOrders.map(o => o.id));
     if (initialOrdersLoaded) {
       const hasNew = nextOrders.some(o => !knownOrderIds.has(o.id));
@@ -1614,7 +1882,7 @@ function startListeners() {
     }
     knownOrderIds = nextIds;
     initialOrdersLoaded = true;
-    allOrders = nextOrders;
+    allOrders = nextOrders;pinCosts();refreshPanel();
     updateOrderStats();
     renderOrders();
   }, err => {
@@ -1625,7 +1893,7 @@ function startListeners() {
   onSnapshot(query(collection(db, "perfumes"), orderBy("name")), snap => {
     allPerfumes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     window._perfumes = Object.fromEntries(allPerfumes.map(p => [p.id, p]));
-    updateVisitStats();
+    updateVisitStats();refreshPanel();
     renderVisitsPerfumes();
     renderPerfumes();
   }, err => {
@@ -1636,6 +1904,7 @@ function startListeners() {
 
   onSnapshot(doc(db, "settings", "delivery"), snap => {
     const data = snap.exists() ? (snap.data() || {}) : {};
+    deliveryReady=true;offerData=Array.isArray(data.offers)?data.offers:[];drawOffers();
     const fees = data.tariffVersion === BOHRAT_VERSION ? (data.fees || {}) : {...BOHRAT_FEES};
     const fromDoc = data.tariffVersion === BOHRAT_VERSION && Array.isArray(data.cities) ? data.cities.filter(Boolean) : [];
     const mergedCities = Array.from(new Set([
@@ -1670,7 +1939,7 @@ $("ordersList").addEventListener("change", async e => {
     showToast("تم تحديث حالة الطلب");
   } catch (err) {
     console.error(err);
-    alert("تعذر تحديث حالة الطلب");
+    renderOrders();alert("تعذر تحديث حالة الطلب");
   }
 });
 
