@@ -1649,6 +1649,20 @@ function App() {
     try {
       if (!FDB) throw new Error("Firebase not loaded");
       await FDB.collection("orders").doc(ref).set(order);
+      // A delivery failure must never affect the saved order.
+      const notify = async () => {
+        for (let attempt=0; attempt<2; attempt++) {
+          try {
+            const response = await fetch("https://egdvcaobernakxooylsm.supabase.co/functions/v1/sillia-push", {
+              method:"POST", headers:{"Content-Type":"text/plain"},
+              body:JSON.stringify({action:"order",id:ref}), keepalive:true
+            });
+            if (response.ok || (response.status<500 && response.status!==404)) return;
+          } catch {}
+          if (!attempt) await new Promise(resolve=>setTimeout(resolve,1500));
+        }
+      };
+      void notify();
     } catch (err) {
       console.error("order save:", err);
       setSaving(false);
