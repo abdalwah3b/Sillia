@@ -54,7 +54,7 @@ jobs:
             if v=='orders':
              print('CHECK FIRST ORDER Y',p.locator('#ordersList').bounding_box()['y'])
             if p.evaluate('document.body.scrollWidth>innerWidth'):print("overflow",v,p.evaluate("document.body.scrollWidth"))
-           p.click('[data-t=more]');p.click('[data-go2=finance]');p.click('#tab-finance summary');p.fill('[data-cost]','60');p.keyboard.press('Tab')
+           p.click('[data-t=more]');p.click('#links [data-go2=finance]');p.click('#tab-finance summary');p.fill('[data-cost]','60');p.keyboard.press('Tab')
            p.fill('[name=amount]','15');p.click('#expense button');print(p.inner_text('#summary')[:140]);assert '65 د.ل' in p.inner_text('#summary')
            p.click('[data-t=orders]');p.click('#manualBtn')
            for k,v in [('name','Test'),('phone','0911111111'),('address','Test')]:p.fill('#addOrder [name='+k+']',v)
