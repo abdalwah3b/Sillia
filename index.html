@@ -540,22 +540,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:370px){.highlights .mini-perfumes button{flex-basis:calc((100% - 10px)/2)}}
 .highlights .mini-perfumes b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 
-.scent-banner{position:relative;overflow:hidden;height:clamp(150px,17vw,224px);padding-inline:max(7.5vw,calc((100vw - 1320px)/2));display:flex;align-items:center;background:linear-gradient(115deg,#f2e2ca,#fbf6ee 66%);border-bottom:1px solid #b3966426;color:#641c2d}
+.scent-banner{position:relative;overflow:hidden;height:clamp(150px,17vw,224px);padding-inline:max(7.5vw,calc((100vw - 1320px)/2));display:flex;align-items:center;background:radial-gradient(ellipse at 15% 70%,#902e43,#65182b 63%,#50101e);border-bottom:1px solid #b3966426;color:#fff7e9}
 .scent-banner svg{position:absolute;left:0;top:0;width:55%;height:100%;pointer-events:none}
 .scent-banner g{transform-origin:40% 50%;animation:scent-flow 7s ease-in-out infinite alternate}
 @keyframes scent-flow{to{transform:translate(-2px,3px) rotate(-4deg) scale(1.04,.93)}}
 @media(prefers-reduced-motion:reduce){.scent-banner g{animation:none}}
 .scent-banner>div{position:relative}
-.scent-banner small{letter-spacing:.34em;font-size:13px;font-weight:500}
-.scent-banner h1{font:800 clamp(25px,3vw,42px)/1.35 Tajawal,sans-serif;margin:5px 0 0}
-.scent-banner a{display:inline-flex;align-items:center;gap:12px;font-weight:700;font-size:14px;min-height:44px;margin-bottom:-12px}
-.scent-banner a span{font:16px Arial}
-.scent-banner a:hover{text-decoration:underline}
+.scent-banner small{color:#f2d5a0;font-weight:500;font-size:13px}
+.scent-banner h1{font:800 clamp(25px,3vw,42px)/1.35 Tajawal,sans-serif;margin:5px 0 9px}
+.scent-banner button{border:none;background:#fff5e3;color:#60192a;border-radius:25px;display:inline-flex;align-items:center;gap:12px;font-weight:700;font-size:14px;min-height:40px;padding:6px 17px}
+.scent-banner button span{font:16px Arial}
+.scent-banner button:hover{background:white}
+.scent-quiz{margin:auto;padding:0;width:min(430px,92vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:0;background:var(--ivory);color:var(--burgundy);border-radius:24px;box-shadow:0 24px 70px #31061740}
+.scent-quiz::backdrop{background:#22081185;backdrop-filter:blur(4px)}
+.quiz-inner{padding:20px clamp(16px,5vw,28px)}
+.quiz-top,.quiz-foot,.quiz-list button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.quiz-top{font-size:14px}
+.quiz-top button,.quiz-foot button{border:none;background:none;color:inherit;min-height:40px;font-weight:700;font-size:14px}
+.quiz-top button{width:40px;border-radius:50%;background:white;display:grid;place-items:center}
+.quiz-meter{display:flex;gap:5px;margin:14px 0 22px}
+.quiz-meter i{flex:1;background:var(--line);height:3px;border-radius:4px}
+.quiz-meter .lit{background:#b99560}
+#quiz-title{font-size:23px;margin:0 0 18px;outline:none}
+.quiz-list{display:grid;gap:9px}
+.quiz-list button{background:white;border:1px solid var(--line);color:inherit;text-align:right;min-height:50px;padding:10px 15px;border-radius:15px;font-weight:600;font-size:15px}
+.quiz-list button:hover,.quiz-list button:focus-visible{background:#f6ede4;border-color:#b99560}
+.quiz-list img{width:72px;border-radius:10px}
+.quiz-list span:last-child{margin-inline-start:auto;color:#a17645}
+.quiz-list b{font-size:14px;overflow-wrap:anywhere}
+.quiz-list small{display:block;color:#755d58;margin:4px 0}
+.quiz-foot:not(:empty){margin-top:12px}
 .collection-section{padding-top:28px}
 @media(max-width:720px){
   .scent-banner{padding-inline:6vw}
   .scent-banner h1{font-size:clamp(20px,6.41vw,28px)}
-  .scent-banner a{font-size:12px}
+  .scent-banner button{font-size:12px;min-height:36px}
   .collection-section{padding:16px 18px 80px}
   .highlights{margin:12px auto}
   .pick-tabs,.note-filter{margin-bottom:10px}
@@ -984,7 +1003,64 @@ function Icon({ name, size = 18, stroke = 1.6 }) {
   );
 }
 
-const ScentBanner = React.memo(function ScentBanner() {
+const scentQuiz = [
+  ["أي فئة تفضّل؟", ["رجالي","نسائي","للجنسين","كل الفئات"]],
+  ["أي طابع تحب؟", ["منعش وحمضي","زهري ناعم","خشبي ودافئ","حلو وفاكهي","فاجئني"]],
+  ["متى تستخدم عطرك؟", ["في النهار","في المساء","طوال اليوم"]],
+  ["أي نفحة تجذبك أكثر؟", ["المسك","الفانيليا","البرغموت","الورد","العود","ما عندي تفضيل"]],
+  ["كم ميزانيتك للعطر؟", ["حتى 200 د.ل","حتى 300 د.ل","حتى 400 د.ل","حتى 500 د.ل","بدون حد"]]
+];
+function matchScents(products,answers){
+  const [gender,family,time,note,budget]=answers;
+  const limit=[200,300,400,500,Infinity][budget];
+  const style=[/ليمون|برغموت|حمض|يوسفي|نعناع|بحر|جريب|بوملي|مائي|شاي|برتقال/,/ورد|زهر|ياسمين|سوسن|بنفسج|فاوانيا|غاردينيا/,/خشب|أرز|عود|صندل|بخور|جلد|تبغ|باتشولي|عنبر/,/فاني|تفاح|جوافة|خوخ|توت|كراميل|عسل|أناناس|سكر|كمثرى|مانجو/][family];
+  const favorite=[/مسك(?! الروم)/,/فاني/,/برغموت/,/ورد/,/عود/][note];
+  const seen=new Set();
+  return products.filter(p=>p.inStock && p.price>0 && p.price<=limit && (gender===3 || p.gender==="للجنسين" || p.gender===scentQuiz[0][1][gender]))
+    .map(p=>{
+      const notes=noteParts(p);
+      const matches=style?notes.filter(n=>style.test(n)):[];
+      const hit=favorite && notes.find(n=>favorite.test(n));
+      const when=wearHint(p).split(" · ").pop();
+      const fits=time===0?when.includes("النهار"):time===1?when.includes("المساء"):when.includes("وال");
+      const reasons=[...new Set([hit,...matches,...notes].filter(Boolean))].slice(0,2);
+      return {p,reasons,score:(hit?5:0)+Math.min(3,matches.length)*2+(fits?2:0)+(gender<2 && p.gender!=="للجنسين"?1:0)};
+    }).sort((a,b)=>b.score-a.score || a.p.price-b.p.price)
+    .filter(({p})=>{const key=norm(p.name);if(seen.has(key))return false;seen.add(key);return true}).slice(0,3);
+}
+function ScentQuiz({products,hide,open,paused}){
+  const dialog=useRef(null), heading=useRef(null);
+  const [answers,setAnswers]=useState([]);
+  const step=answers.length;
+  const question=scentQuiz[step];
+  const results=question?[]:matchScents(products,answers);
+  useEffect(()=>{
+    if(paused)return;
+    const el=dialog.current, previous=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    el.showModal();
+    return ()=>{el.close();document.body.style.overflow=previous};
+  },[paused]);
+  useEffect(()=>{if(!paused){dialog.current.scrollTop=0;heading.current.focus({preventScroll:true})}},[step,paused]);
+  return <dialog ref={dialog} className="scent-quiz" aria-labelledby="quiz-title" onCancel={e=>{e.preventDefault();hide()}} onClick={e=>{if(e.target===dialog.current)hide()}}>
+    <div className="quiz-inner">
+      <div className="quiz-top"><b>{question?("السؤال "+(step+1)+" من 5"):"اختيارات سيليا"}</b>
+        <button aria-label="إغلاق الاختبار" onClick={hide}><Icon name="x" size={18}/></button></div>
+      <div className="quiz-meter" aria-hidden="true">{scentQuiz.map((_,i)=><i key={i} className={step>=i?"lit":""}/>)}</div>
+      <h2 id="quiz-title" ref={heading} tabIndex={-1}>{question?question[0]:results.length?"عطور تناسب ذوقك":products.length?"ما لقيناش عطر ضمن ميزانيتك":"التشكيلة غير متاحة حالياً"}</h2>
+      {question?<div className="quiz-list" key={step}>{question[1].map((label,i)=>
+        <button key={i} onClick={()=>setAnswers([...answers,i])}>{label}<span aria-hidden="true">←</span></button>)}</div>:
+        <div className="quiz-list">{results.map(({p,reasons})=>
+          <button key={p.id} onClick={()=>open(p)}>
+            <img src={imgOf(p)} alt=""/><span><b dir="auto">{p.name}</b><small>{reasons.join(" · ")}</small><strong>{fmt(p.price)} د.ل</strong></span><span aria-hidden="true">←</span>
+          </button>)}</div>}
+      <div className="quiz-foot">{step>0 && <button onClick={()=>setAnswers(answers.slice(0,-1))}>{question?"السابق":"تعديل الميزانية"}</button>}
+      {!question && <button onClick={()=>setAnswers([])}>إعادة الاختبار</button>}</div>
+    </div>
+  </dialog>;
+}
+
+const ScentBanner = React.memo(function ScentBanner({start}) {
   return <section className="scent-banner" id="top">
     <svg viewBox="0 0 215 150" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -994,18 +1070,18 @@ const ScentBanner = React.memo(function ScentBanner() {
           <stop offset="1" stopColor="#c48b37" stopOpacity="0"/>
         </linearGradient>
       </defs>
-      <g fill="none" stroke="url(#ribbonGold)" opacity=".82">
+      <g fill="none" stroke="url(#ribbonGold)" opacity=".65">
         {Array.from({length:40},(_,j)=>{
           const t=j/39;
           return <path key={j} strokeWidth={j%9===0?1.1:.55}
-            d={`M-10 ${25+105*t} C65 ${-68+138*t} 116 ${215-120*t} 157 ${95-62*t} C173 ${36-24*t} 42 ${19-29*t} 36 ${98+10*t} S161 ${171-87*t} 215 ${132+60*t}`}/>;
+            d={`M-10 ${72+74*t} C44 ${140-63*t} 68 ${-45+100*t} 137 ${26+63*t} S79 ${222-65*t} 46 ${96-45*t} S136 ${159*t} 232 ${186-20*t}`}/>;
         })}
       </g>
     </svg>
     <div>
-      <small dir="ltr">SILLIA</small>
-      <h1>عطرك في كل أثر</h1>
-      <a href="#collection">تصفّح العطور <span aria-hidden="true">←</span></a>
+      <small>خمسة أسئلة لاختيار عطرك</small>
+      <h1>أيّ عطر يشبهك؟</h1>
+      <button onClick={start} aria-haspopup="dialog">ابدأ الاختبار <span aria-hidden="true">←</span></button>
     </div>
   </section>;
 });
@@ -1310,6 +1386,8 @@ function App() {
   const [trackBusy, setTrackBusy] = useState(false);
   const [trackErr, setTrackErr] = useState("");
   const [trackOrder, setTrackOrder] = useState(null);
+  const [quiz,setQuiz]=useState(false);
+  const startQuiz=React.useCallback(()=>setQuiz(true),[]);
   const [details, setDetails] = useState(null);
   const detailSheetRef = useRef(null);
   const trackedViewsRef = useRef(new Set());
@@ -1701,7 +1779,8 @@ function App() {
       </header>
 
       <main id="main">
-        <ScentBanner />
+        <ScentBanner start={startQuiz}/>
+        {quiz && <ScentQuiz products={products} hide={()=>setQuiz(false)} open={setDetails} paused={!!details}/>}
         <section className="collection-section" id="collection" aria-label="تشكيلة العطور">
           <div className="collection-toolbar reveal">
             <label className="search-field">
