@@ -580,6 +580,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .pick-tabs,.note-filter{margin-bottom:10px}
   .collection-toolbar{margin-bottom:12px}
 }
+.quiz-list small,.quiz-help{font:500 14px/1.55 Tajawal,sans-serif;color:#725455}
+.quiz-help{margin:-8px 0 16px}
+.quiz-list small{margin:3px 0 0}
+.quiz-list strong{display:block;margin-top:4px}
+.quiz-list button{padding:10px 13px}
+.quiz-list img{width:clamp(54px,17vw,74px)}
+.quiz-chips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.quiz-chips button,.quiz-price input{font:600 14px Tajawal,sans-serif;min-height:46px;border:1px solid var(--line);background:white;color:var(--burgundy);border-radius:14px;padding:6px}
+.quiz-chips button[aria-pressed=true],.quiz-list .quiz-price button{background:var(--burgundy);color:white}
+.quiz-next{margin-top:18px;width:100%}
+.quiz-review{border:0;background:none;padding:14px 0 4px;color:var(--burgundy);font-size:14px;text-decoration:underline}
+.quiz-price{display:flex;gap:8px}
+.quiz-price input{min-width:0;width:100%;font-size:16px;padding-inline:12px}
+.quiz-price button{white-space:nowrap;font-size:13px}
+@media(max-width:360px){.quiz-price{flex-direction:column}.quiz-list button{padding:9px;gap:7px}}
 </style>
 </head>
 <body>
@@ -1003,61 +1018,142 @@ function Icon({ name, size = 18, stroke = 1.6 }) {
   );
 }
 
-const scentQuiz = [
-  ["أي فئة تفضّل؟", ["رجالي","نسائي","للجنسين","كل الفئات"]],
-  ["أي طابع تحب؟", ["منعش وحمضي","زهري ناعم","خشبي ودافئ","حلو وفاكهي","فاجئني"]],
-  ["متى تستخدم عطرك؟", ["في النهار","في المساء","طوال اليوم"]],
-  ["أي نفحة تجذبك أكثر؟", ["المسك","الفانيليا","البرغموت","الورد","العود","ما عندي تفضيل"]],
-  ["كم ميزانيتك للعطر؟", ["حتى 200 د.ل","حتى 300 د.ل","حتى 400 د.ل","حتى 500 د.ل","بدون حد"]]
+const accords = {
+ citrus:/برغموت|ليمون|يوسفي|ماندرين|حمضيات|جريب فروت|بوملي|أترج|نيرولي|^(ال)?برتقال/,
+ green:/نعناع|خزام|شاي|مريمي|ريحان|خضراء|أخضر|بحر|مائي|عرعر|إكليل الجبل|لافندر/,
+ fruit:/تفاح|خوخ|جوافة|كمثر|كشمش|توت|أناناس|مانجو|برقوق|شمام|فراولة|كرز|مشمش|تين |رمان|بطيخ|ليتشي/,
+ spice:/هيل|حبهان|زنجبيل|فلفل|قرف|زعفران|توابل|بهارات|قرنفل|جوز[هة] الطيب|كمون/,
+ flowers:/الورد(?!ي)|^ورد|ياسمين|زهر|زهور|أزهار|مسك الروم|فل |زنبق|زنابق|غاردينيا|فاوانيا|ماغنوليا|إيلنغ/,
+ powder:/سوسن|بنفسج|بودر|ميموزا|هليوتروب/,
+ woods:/خشب|أخشاب|اخشاب|صندل|نجيل الهند|باتشول|طحلب|طحالب|أرز|فيتيفر|أكيغالا/,
+ musk:/مسك(?! الروم)|أمبروكسان|امبروكسان|أمبروكسيد|أمبرغريس|آمبرغريس|عنبر رمادي/,
+ amber:/عنبر|لابدانوم|بنزوين|جاوي|تونكا|بلسم|راتنج/,
+ smoke:/بخور(?! مريم)|لبان|دخان|دخاني|مدخن/,
+ oud:/عود|أغار|^أود$/,
+ leather:/جلد|جلود|سويد|تبغ|توباكو/,
+ vanilla:/فاني|تونكا/,
+ sugar:/كراميل|كاراميل|عسل|سكر|غورماند|حلوي|مارشميل|شوكول|كاكاو|برالين|حلوى|توفي|تمر|بسكويت/
+};
+const scentQuiz=[
+ {label:"الفئة",title:"أي فئة تريد استكشافها؟",options:[
+ ["رجالي","يشمل أيضاً العطور المشتركة","رجالي"],["نسائي","يشمل أيضاً العطور المشتركة","نسائي"],["للجنسين فقط","","للجنسين"],["كل الفئات","أختار على أساس الرائحة","all"]]},
+ {label:"المناسبة",title:"متى تنوي استخدام هذا العطر غالباً؟",options:[
+ ["في العمل أو الدراسة","أميل إلى المسك النظيف والأعشاب","musk green"],
+ ["في طلعات النهار","أحب انتعاش الحمضيات والفواكه","citrus green fruit"],
+ ["في لقاءات المساء","أفضل دفء العنبر ونعومة الزهور","amber flowers vanilla"],
+ ["في المناسبات الخاصة","أبحث عن عمق العود والجلد والتوابل","oud leather spice smoke"],
+ ["في أوقات مختلفة","لا أريد ربطه بمناسبة محددة",""]]},
+ {label:"المقدمة",title:"ما الذي يلفت انتباهك من أول رشّة؟",options:[
+ ["قشرة ليمون طازجة","حموضة البرغموت والجريب فروت","citrus"],
+ ["نسمة باردة","نعناع وأوراق خضراء ولمسة بحرية","green"],
+ ["فاكهة ناضجة","تفاح أو كمثرى أو توت","fruit"],
+ ["وخزة توابل","زنجبيل وفلفل وردي وهيل","spice"],
+ ["لا أفضل بداية محددة","",""]]},
+ {label:"قلب العطر",title:"بعد هدوء الرشّة الأولى، أي رائحة تودّ أن تبرز؟",options:[
+ ["باقة زهور","ورد وياسمين وزهر البرتقال","flowers"],
+ ["نعومة بودرية","سوسن وبنفسج","powder"],
+ ["أعشاب عطرية","خزامى ومريمية وشاي","green"],
+ ["أخشاب جافة","خشب الأرز ونجيل الهند والباتشولي","woods"],
+ ["توابل دافئة","قرفة وهيل وزعفران","spice"],
+ ["أتركها للمفاجأة","",""]]},
+ {label:"القاعدة",title:"أي أثر تحب أن يبقى على بشرتك؟",options:[
+ ["نظافة هادئة","مسك أبيض ولمسة عنبر رمادي","musk"],
+ ["خشب مصقول","صندل وأرز ونجيل الهند","woods"],
+ ["دفء ناعم","عنبر وفانيليا وتونكا","amber vanilla"],
+ ["طابع بخوري","عود ولبان وبخور","oud smoke"],
+ ["عمق جلدي","جلد وتبغ","leather"],
+ ["لا تفضيل محدد","",""]]},
+ {label:"الحلاوة",title:"كيف تحب الحلاوة في العطر؟",options:[
+ ["أفضّله جافاً","أميل إلى روائح بعيدة عن السكريات","dry"],
+ ["لمسة خفيفة","حلاوة فاكهة طازجة","fruit"],
+ ["حلاوة كريمية","دفء الفانيليا وحبوب التونكا","vanilla"],
+ ["حلاوة تشبه الحلوى","كراميل وعسل وشوكولاتة","sugar"],
+ ["لا تهمّني درجة الحلاوة","",""]]},
+ {label:"الاستبعاد",title:"أي نفحات تفضّل تجنّبها؟",hint:"يمكنك اختيار أكثر من مجموعة. نعتمد على النفحات المذكورة في بطاقة كل عطر.",options:[
+ ["العود","","oud"],["البخور والدخان","","smoke"],["الجلد والتبغ","","leather"],["الفانيليا والتونكا","","vanilla"],["الحلويات والعسل","","sugar"],["المسك","","musk"],["الزهور","","flowers"],["التوابل","","spice"],["الحمضيات","","citrus"],["الفواكه","","fruit"]]},
+ {label:"الميزانية",title:"ما الحدّ الأعلى لسعر العطر؟",hint:"سعر الزجاجة بالدينار الليبي قبل التوصيل.",options:[200,300,400,500].map(v=>["حتى "+v+" د.ل","",v]).concat([["بدون حدّ محدد","",Infinity]])}
 ];
-function matchScents(products,answers){
-  const [gender,family,time,note,budget]=answers;
-  const limit=[200,300,400,500,Infinity][budget];
-  const style=[/ليمون|برغموت|حمض|يوسفي|نعناع|بحر|جريب|بوملي|مائي|شاي|برتقال/,/ورد|زهر|ياسمين|سوسن|بنفسج|فاوانيا|غاردينيا/,/خشب|أرز|عود|صندل|بخور|جلد|تبغ|باتشولي|عنبر/,/فاني|تفاح|جوافة|خوخ|توت|كراميل|عسل|أناناس|سكر|كمثرى|مانجو/][family];
-  const favorite=[/مسك(?! الروم)/,/فاني/,/برغموت/,/ورد/,/عود/][note];
-  const seen=new Set();
-  return products.filter(p=>p.inStock && p.price>0 && p.price<=limit && (gender===3 || p.gender==="للجنسين" || p.gender===scentQuiz[0][1][gender]))
-    .map(p=>{
-      const notes=noteParts(p);
-      const matches=style?notes.filter(n=>style.test(n)):[];
-      const hit=favorite && notes.find(n=>favorite.test(n));
-      const when=wearHint(p).split(" · ").pop();
-      const fits=time===0?when.includes("النهار"):time===1?when.includes("المساء"):when.includes("وال");
-      const reasons=[...new Set([hit,...matches,...notes].filter(Boolean))].slice(0,2);
-      return {p,reasons,score:(hit?5:0)+Math.min(3,matches.length)*2+(fits?2:0)+(gender<2 && p.gender!=="للجنسين"?1:0)};
-    }).sort((a,b)=>b.score-a.score || a.p.price-b.p.price)
-    .filter(({p})=>{const key=norm(p.name);if(seen.has(key))return false;seen.add(key);return true}).slice(0,3);
+function matchScents(products,[gender,occasion,top,heart,base,sweet,avoid,limit]){
+ const matches=(n,keys)=>keys && keys.split(" ").some(k=>accords[k].test(n));
+ const ranked=[];
+ for(const p of products){
+   if(!p.inStock || !(p.price>0 && p.price<=limit) || (gender!=="all" && p.gender!==gender && p.gender!=="للجنسين")) continue;
+   const notes=noteParts(p);
+   if(!notes.length || notes.some(n=>avoid.some(k=>matches(n,k))))continue;
+   const reasons=[];
+   let score=0;
+   const used=new Set();
+   function credit(n,label,points){
+     score+=points;
+     if(!used.has(n)){used.add(n);reasons.push({text:label+" "+n,points})}
+   }
+   [base,heart,top].forEach((key,i)=>{
+     if(!key)return;
+     const layer=2-i;
+     const exact=noteParts({notes:[p.notes[layer]]}).find(n=>matches(n,key));
+     const alt=exact || notes.find(n=>matches(n,key));
+     if(alt)credit(alt,exact?["في المقدمة","في القلب","في القاعدة"][layer]:"من نفحاته",exact?[7,6,5][i]:2);
+   });
+   const pairing=notes.find(n=>matches(n,occasion));
+   if(sweet==="dry"){
+     if(!notes.some(n=>matches(n,"sugar vanilla"))){score+=4;reasons.push({text:"لا ترد الفانيليا أو الحلوى ضمن النفحات",points:4})}
+     else score-=4;
+   }else if(sweet){
+     const n=notes.find(n=>matches(n,sweet));
+     if(n)credit(n,"لمسة من",4);
+     if(sweet==="fruit" && notes.some(n=>matches(n,"sugar")))score-=2;
+   }
+   if(pairing)credit(pairing,"من نفحاته",3);
+   if(!reasons.length && (top||heart||base||occasion||sweet))continue;
+   if(!reasons.length)reasons.push({text:"من نفحاته "+notes.slice(0,2).join(" و"),points:0});
+   ranked.push({p,score,reasons:reasons.sort((a,b)=>b.points-a.points).slice(0,2).map(r=>r.text)});
+ }
+ const seen=new Set();
+ return ranked.sort((a,b)=>b.score-a.score || a.p.price-b.p.price).filter(({p})=>{
+   const key=norm(p.name);if(seen.has(key))return false;seen.add(key);return true;
+ }).slice(0,3);
 }
 function ScentQuiz({products,hide,open,paused}){
-  const dialog=useRef(null), heading=useRef(null);
-  const [answers,setAnswers]=useState([]);
-  const step=answers.length;
-  const question=scentQuiz[step];
-  const results=question?[]:matchScents(products,answers);
-  useEffect(()=>{
-    if(paused)return;
-    const el=dialog.current, previous=document.body.style.overflow;
-    document.body.style.overflow="hidden";
-    el.showModal();
-    return ()=>{el.close();document.body.style.overflow=previous};
-  },[paused]);
-  useEffect(()=>{if(!paused){dialog.current.scrollTop=0;heading.current.focus({preventScroll:true})}},[step,paused]);
-  return <dialog ref={dialog} className="scent-quiz" aria-labelledby="quiz-title" onCancel={e=>{e.preventDefault();hide()}} onClick={e=>{if(e.target===dialog.current)hide()}}>
-    <div className="quiz-inner">
-      <div className="quiz-top"><b>{question?("السؤال "+(step+1)+" من 5"):"اختيارات سيليا"}</b>
-        <button aria-label="إغلاق الاختبار" onClick={hide}><Icon name="x" size={18}/></button></div>
-      <div className="quiz-meter" aria-hidden="true">{scentQuiz.map((_,i)=><i key={i} className={step>=i?"lit":""}/>)}</div>
-      <h2 id="quiz-title" ref={heading} tabIndex={-1}>{question?question[0]:results.length?"عطور تناسب ذوقك":products.length?"ما لقيناش عطر ضمن ميزانيتك":"التشكيلة غير متاحة حالياً"}</h2>
-      {question?<div className="quiz-list" key={step}>{question[1].map((label,i)=>
-        <button key={i} onClick={()=>setAnswers([...answers,i])}>{label}<span aria-hidden="true">←</span></button>)}</div>:
-        <div className="quiz-list">{results.map(({p,reasons})=>
-          <button key={p.id} onClick={()=>open(p)}>
-            <img src={imgOf(p)} alt=""/><span><b dir="auto">{p.name}</b><small>{reasons.join(" · ")}</small><strong>{fmt(p.price)} د.ل</strong></span><span aria-hidden="true">←</span>
-          </button>)}</div>}
-      <div className="quiz-foot">{step>0 && <button onClick={()=>setAnswers(answers.slice(0,-1))}>{question?"السابق":"تعديل الميزانية"}</button>}
-      {!question && <button onClick={()=>setAnswers([])}>إعادة الاختبار</button>}</div>
-    </div>
-  </dialog>;
+ const dialog=useRef(null),heading=useRef(null);
+ const [step,go]=useState(0),[answers,setAnswers]=useState([]),[avoid,setAvoid]=useState([]),[amount,setAmount]=useState("");
+ const question=scentQuiz[step];
+ const results=question?[]:matchScents(products,answers);
+ const advance=value=>{setAnswers([...answers.slice(0,step),value]);go(step+1)};
+ const reset=()=>{go(0);setAnswers([]);setAvoid([]);setAmount("")};
+ useEffect(()=>{
+   if(paused)return;
+   const el=dialog.current, previous=document.body.style.overflow;
+   document.body.style.overflow="hidden";el.showModal();
+   return ()=>{el.close();document.body.style.overflow=previous};
+ },[paused]);
+ useEffect(()=>{if(!paused){dialog.current.scrollTop=0;heading.current.focus({preventScroll:true})}},[step,paused]);
+ return <dialog ref={dialog} className="scent-quiz" aria-labelledby="quiz-title" onCancel={e=>{e.preventDefault();hide()}} onClick={e=>{if(e.target===dialog.current)hide()}}>
+  <div className="quiz-inner">
+   <div className="quiz-top"><b>{question?question.label+" · "+(step+1)+" من "+scentQuiz.length:"ترشيحات سيليا"}</b>
+   <button aria-label="إغلاق الاختبار" onClick={hide}><Icon name="x" size={18}/></button></div>
+   <div className="quiz-meter" aria-hidden="true">{scentQuiz.map((_,i)=><i key={i} className={step>=i?"lit":""}/>)}</div>
+   <h2 id="quiz-title" ref={heading} tabIndex={-1}>{question?question.title:results.length?"الأقرب إلى ذوقك":products.length?"لا توجد نتيجة بهذه الخيارات":"التشكيلة غير متاحة حالياً"}</h2>
+   {question?.hint && <p className="quiz-help">{question.hint}</p>}
+   {step===6?<><div className="quiz-chips">{question.options.map(([label,,key])=>
+     <button key={key} aria-pressed={avoid.includes(key)} onClick={()=>setAvoid(prev=>prev.includes(key)?prev.filter(x=>x!==key):[...prev,key])}>{label}</button>)}</div>
+     <button className="button quiz-next" onClick={()=>advance(avoid)}>{avoid.length?"متابعة":"لا أستبعد أي نفحة"}</button></>:
+   question?<div className="quiz-list" key={step}>{question.options.map(([label,desc,value],i)=>
+     <button key={i} onClick={()=>advance(value)}><span>{label}{desc && <small>{desc}</small>}</span><span aria-hidden="true">←</span></button>)}
+     {step===7 && <form className="quiz-price" onSubmit={e=>{e.preventDefault();if(Number(amount)>0)advance(Number(amount))}}>
+       <input type="number" min="1" step="1" required inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value)} aria-label="ميزانية أخرى بالدينار" placeholder="مبلغ آخر بالدينار"/>
+       <button type="submit">اعرض النتائج</button></form>}
+   </div>:<>
+    <p className="quiz-help">{results.length?"رتّبنا العطور حسب توافق نفحاتها مع إجاباتك. اضغط على العطر لتفاصيله.":products.length?"جرّب تعديل النفحات المستبعدة أو الميزانية.":"أعد المحاولة بعد تحميل العطور."}</p>
+    <div className="quiz-list">{results.map(({p,reasons})=>
+      <button key={p.id} onClick={()=>open(p)}>
+        <img src={imgOf(p)} alt=""/><span><b dir="auto">{p.name}</b><small>{reasons.join(" · ")}</small><strong>{fmt(p.price)} د.ل</strong></span><span aria-hidden="true">←</span>
+      </button>)}</div>
+    <button className="quiz-review" onClick={()=>go(6)}>تعديل النفحات المستبعدة</button>
+   </>}
+   <div className="quiz-foot">{step>0 && <button onClick={()=>go(step-1)}>{question?"السابق":"تعديل الميزانية"}</button>}
+     {!question && <button onClick={reset}>إعادة الاختبار</button>}</div>
+  </div>
+ </dialog>;
 }
 
 const ScentBanner = React.memo(function ScentBanner({start}) {
@@ -1079,7 +1175,7 @@ const ScentBanner = React.memo(function ScentBanner({start}) {
       </g>
     </svg>
     <div>
-      <small>خمسة أسئلة لاختيار عطرك</small>
+      <small>ثمانية أسئلة لاختيار عطرك</small>
       <h1>أيّ عطر يشبهك؟</h1>
       <button onClick={start} aria-haspopup="dialog">ابدأ الاختبار <span aria-hidden="true">←</span></button>
     </div>
