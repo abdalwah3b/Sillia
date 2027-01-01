@@ -484,6 +484,61 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+.house-select{background:white;color:var(--burgundy);border:1px solid var(--line);border-radius:30px;height:46px;padding:0 14px;min-width:145px;max-width:205px;font:600 14px Tajawal,sans-serif}
+.highlights{max-width:1320px;margin:26px auto 32px}
+.pick-tabs,.pick-tabs>div{display:flex;align-items:center;gap:20px}
+.pick-tabs{border-bottom:1px solid var(--line);margin-bottom:16px}
+.pick-tabs button,.mini-perfumes button{background:none;border:0;padding:0;color:var(--burgundy)}
+.pick-tabs>button{padding:12px 0;font-weight:700;font-size:17px;color:#816970;border-bottom:2px solid transparent}
+.pick-tabs>button[aria-pressed=true]{color:var(--burgundy);border-color:currentColor}
+.pick-tabs>div{margin-inline-start:auto;gap:6px}
+.pick-tabs>div button{border:1px solid var(--line);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.mini-perfumes{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#decfc5 transparent;padding-bottom:9px}
+.mini-perfumes button{flex:0 0 calc((100% - 56px)/5);min-width:0;scroll-snap-align:start;display:flex;align-items:center;flex-direction:column;gap:4px;font-size:14px}
+.mini-perfumes img{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin-bottom:5px;transition:opacity .25s}
+.mini-perfumes button:hover img{opacity:.85}
+.mini-perfumes b{font:700 12px/1.35 Tajawal,sans-serif;overflow-wrap:anywhere}
+.mini-perfumes span{margin-top:auto;color:#77504c}
+.detail-copy{min-width:0}
+.detail-copy h2{overflow-wrap:anywhere}
+.detail-facts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--burgundy);font-size:13px;margin-bottom:10px}
+.detail-story{font-size:15px;line-height:1.85;color:#4c383b;margin:15px 0}
+.wear{border-inline-start:2px solid #bd9962;padding-inline-start:12px;font-size:14px;color:var(--burgundy);line-height:1.7}
+.wear small{display:block;color:#765f5b}
+.related{margin-top:24px;border-top:1px solid var(--line);padding-top:16px;color:var(--burgundy)}
+.related h3{font-size:16px;margin:0 0 14px}
+.related .mini-perfumes{gap:8px}
+.related button{flex:1;font-size:12px}
+.related b{font-size:11px}
+@media(min-width:721px){
+.detail-sheet{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.detail-copy{padding-top:68px}
+.detail-image{position:sticky;top:0;align-self:start;height:min(670px,calc(100dvh - 40px));min-height:0}
+.detail-close{z-index:3}
+}
+@media(max-width:1000px){
+.collection-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,32%);gap:10px}
+.collection-toolbar .gender-filters{grid-column:1/-1;justify-content:space-between}
+.collection-toolbar .gender-filters button{min-width:0;padding-inline:6px;flex:1}
+.house-select,.collection-toolbar .search-field{width:100%;max-width:none;min-width:0;padding-inline:10px;font-size:12px}
+.search-field input{min-width:0}
+.highlights .mini-perfumes button{flex-basis:calc((100% - 42px)/4)}
+}
+@media(max-width:720px){
+.mini-perfumes{gap:10px;scrollbar-width:none}
+.highlights .mini-perfumes button{flex-basis:calc((100% - 20px)/3)}
+.pick-tabs{gap:13px}
+.pick-tabs>button{font-size:14px}
+.pick-tabs>div button{width:30px;height:30px}
+.catalog-meta,.catalog-meta-actions{flex-wrap:wrap;gap:6px}
+.highlights{margin:18px auto}
+.search-field input{font-size:16px}
+.search-field input::placeholder{font-size:12px}
+.detail-image{flex-shrink:0}
+}
+@media(max-width:360px){.pick-tabs>div{display:none}.collection-toolbar{grid-template-columns:1fr}}
+@media(max-width:370px){.highlights .mini-perfumes button{flex-basis:calc((100% - 10px)/2)}}
+.highlights .mini-perfumes b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 </style>
 </head>
 <body>
@@ -565,6 +620,7 @@ function mapPerfume(d) {
   const legacy = Array.isArray(x.notes) ? x.notes : (x.notes ? String(x.notes).split("·").map((s) => s.trim()).filter(Boolean) : []);
   return {
     id: d.id,
+    created: x.createdAt?.toMillis?.() || Date.parse(x.createdAt) || 0,
     name: x.name || "",
     house: x.house || "Sillia",
     size: x.size || "100 مل",
@@ -1287,6 +1343,59 @@ function NoteNetwork({ notes }) {
   );
 }
 
+const cleanSearch = text => norm(text).normalize("NFD").replace(/[\u0300-\u036f\u0640\u0653-\u0655'’]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^a-z0-9\u0621-\u064a]+/g," ").trim();
+const namesAr = {
+"rasasi":"رصاصي الرصاصي","assaf":"عساف","lattafa":"لطافة لطافه","french avenue":"فرنش افينيو فرينش افنيو","afnan":"افنان","ibraq":"ابراهيم القرشي ابراق","al haramain":"الحرمين","armaf":"ارماف","alezz oud":"العز عود للعود","laverne":"لافيرن لافرن","zimaya":"زمايا زيمايا","louis vuitton":"لويس فيتون لوي فويتون","xerjoff":"زيرجوف زرجوف","vertus":"فيرتوس","samam":"صمام سمام","dkhoon emirates":"دخون الاماراتية","perfumes capital":"بيرفيومز كابيتال برفيومز","shauran paris":"شوران باريس",
+"hawas":"هوس هواس حواس","boa":"بوا","sapphire":"سافاير سفير سفاير سافير","black":"بلاك اسود","ice":"ايس آيس","kobra":"كوبرا","imperial touch":"امبريال تاتش امبيريال تتش","istanbul":"اسطنبول استانبول","vibrant cafe":"فايبرانت كافيه كافي","petra floral":"بترا بيترا البتراء فلورال","rome fresh basil":"روما روم فريش بيزل بازل باسيل",
+"arrogate":"اروجيت اروغيت اروقيت","pink":"بينك","diva":"ديفا","queen":"كوين","charisma":"كاريزما","veneno":"فينينو فيننو فينونو","bianco":"بيانكو","club de nuit":"كلوب دي نوي نويت نايت","intense":"انتنس انتينس","khamrah":"خمرة خمره","qahwa":"قهوة قهوه","dukhan":"دخان","atlas":"اطلس","alexandria":"الكسندريا اسكندرية","sondos":"سندس","raspberry":"رازبيري راسبيري","musk":"مسك ماسك","addict":"اديكت","blue":"بلو ازرق","sole patchouli":"سول باتشولي","ana":"انا","abiyedh":"ابيض","abyedh":"ابيض","scarlet":"سكارلت","fearless":"فيرلس فيرليس","vulcan":"فولكان","feu":"فيو فو","asad":"اسد","zanzibar":"زنجبار","torino":"تورينو","megara":"ميجارا ميغارا","azzure":"ازور ازيور","aoud":"عود","imagination":"اماجينيشن ايماجينيشن","cocoa morado":"كاكاو كوكوا مورادو","frankel":"فرانكل فرانكيل","out":"اوت","suker":"سكر","boom":"بوم","tharwah":"ثروة","silver":"سيلفر فضي","aura":"اورا","9pm":"ناين بي ام 9 بي ام","tobacco":"توباكو تبغ","jam":"جام","ruman":"رمان","amber":"امبر عنبر","oud":"عود","dubai":"دبي","night":"نايت","error":"ايرور","her":"هير هر","confession":"كونفيشن كونفشن","maahir":"ماهر","elxier":"اكسير اليكسير الكسير elixir","elixer":"اكسير اليكسير الكسير elixir","elixir":"اكسير اليكسير الكسير","hersh":"هرش هيرش","laheb":"لهب","first":"فيرست","private":"برايفت","edition":"ايديشن","qaed al fursan":"قائد الفرسان","bakhur":"بخور","collection":"كولكشن","miss gris":"ميس جريس مس غريس قريس","supremacy":"سوبريماسي سوبرماسي","collectors":"كولكترز كوليكتورز","jumarmar":"جمرمر جومارمار","mehwar":"محور","glitch":"غليتش جليتش","lador":"لادور","serenade":"سيريناد","white":"وايت ابيض","overdose":"اوفر دوز اوفردوز","diamond":"دايموند","rebel":"ريبل","nouveau monde":"نوفو موند","gold":"جولد غولد ذهبي","jalabeya":"جلابية الجلابية","vintage radio":"فينتج فينتاج راديو","sable":"سابل","chaos":"كاوس كايوس","ultra violet":"الترا فيوليت","hook":"هوك","shaheen":"شاهين","bleu":"بلو","his":"هيز هز","leader":"ليدر","empire":"امباير","spanish":"سبانيش","capella":"كابيلا","sherlock":"شيرلوك شرلوك","afternoon swim":"افتر نون سويم","historic sahara":"هيستوريك هستوريك صحارى صحراء ساهارا","ombre nomade":"اومبر نوماد","rouge":"روج","wild colt":"وايلد كولت","ruby":"روبي","sport":"سبورت","odyssey mandarin sky":"اوديسي ماندرين سكاي","caramelore":"كراميلور كاراميلور","boss":"بوس"
+};
+function searchText(p){
+  const name = " "+cleanSearch(p.name+" "+p.house)+" ";
+  const aliases = Object.entries(namesAr).filter(([key])=>name.includes(" "+key+" ")).map(([,v])=>v);
+  return cleanSearch([name,p.gender,...aliases,...noteParts(p)].join(" "));
+}
+function wearHint(p){
+  const notes=noteParts(p);
+  const fresh=notes.filter(n=>/ليمون|برغموت|حمضي|يوسفي|نعناع|بحر|جريب|بوملي|تفاح|جوافة|بطيخ|مائي|شاي|أناناس/.test(n)).length;
+  const warm=notes.filter(n=>/عود|بخور|جلد|قرفة|تبغ|كراميل|فانيليا|توابل|زعفران|تونكا|كاكاو|قهوة/.test(n)).length;
+  if(warm>=2 && warm>=fresh)return "الخريف والشتاء · المساء";
+  if(fresh>=2 && fresh>warm)return "الربيع والصيف · النهار";
+  if(notes.some(n=>/ورد|زهرة|ياسمين|بنفسج/.test(n)) && warm<2)return "الربيع · النهار";
+  return warm>fresh?"الأجواء المعتدلة والباردة · المساء":"الأجواء المعتدلة · النهار والمساء";
+}
+function relatedPerfumes(p,list){
+  const keys=new Set(noteParts(p).map(norm));
+  return list.filter(x=>x.id!==p.id && x.name!==p.name && (p.gender===x.gender || [x.gender,p.gender].includes("للجنسين")))
+    .map(x=>({x,score:noteParts(x).filter(n=>keys.has(norm(n))).length}))
+    .filter(t=>t.score).sort((a,b)=>b.score-a.score).slice(0,3).map(t=>t.x);
+}
+function MiniPerfumes({items,open,label}){
+  return <div className="mini-perfumes" role="group" aria-label={label}>{items.map(p=>
+    <button type="button" key={p.id} onClick={()=>open(p)}>
+      <img src={imgOf(p)} alt="" loading="lazy"/><b dir="auto" title={p.name}>{p.name.replace("IMPERIAL TOUCH ","")}</b><span>{fmt(p.price)} د.ل</span>
+    </button>)}</div>;
+}
+const selectionSeed=Math.random().toString(36);
+function Highlights({products,open}){
+  const [latest,setLatest]=useState(false);
+  const rail=useRef(null);
+  const seed=selectionSeed;
+  const choices=useMemo(()=>{
+    const rank=p=>Array.from(seed+p.id).reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
+    return [...products].sort((a,b)=>latest?b.created-a.created:rank(a)-rank(b)).slice(0,latest?5:8);
+  },[products,latest,seed]);
+  return <section className="highlights" ref={rail} aria-label="اكتشف العطور">
+    <div className="pick-tabs">{["مختارات سيليا","أحدث الإضافات"].map((t,i)=>
+      <button type="button" key={t} aria-pressed={latest===!!i} onClick={()=>setLatest(!!i)}>{t}</button>)}
+      <div>{[-1,1].map(d=><button type="button" key={d} aria-label={d<0?"مختارات سابقة":"مختارات تالية"} onClick={()=>{
+        const row=rail.current.querySelector(".mini-perfumes");
+        row.scrollBy({left:-d*(row.clientWidth+parseFloat(getComputedStyle(row).columnGap)),behavior:"smooth"});
+      }}><Icon name={d<0?"arrowRight":"arrowLeft"} size={15}/></button>)}</div>
+    </div>
+    <MiniPerfumes key={String(latest)} items={choices} open={open} label={latest?"أحدث الإضافات":"مختارات سيليا"}/>
+  </section>;
+}
+
 function App() {
   const [products, setProducts] = useState([]);
   const [offers,setOffers]=useState([]);
@@ -1297,6 +1406,9 @@ function App() {
   const [cities, setCities] = useState(Object.keys(BOHRAT_FEES));
   const [saving, setSaving] = useState(false);
   const [orderDone, setOrderDone] = useState(null);
+  const [house,setHouse]=useState("");
+  const houses=useMemo(()=>[...new Set(products.map(p=>p.house))].sort((a,b)=>a.localeCompare(b)),[products]);
+  const indexById=useMemo(()=>new Map(products.map(p=>[p.id,searchText(p)])),[products]);
   const [query, setQuery] = useState("");
   const [gender, setGender] = useState("الكل");
   const [noteSel, setNoteSel] = useState([]);
@@ -1536,16 +1648,18 @@ function App() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([n]) => n);
   }, [products]);
 
+  const words=useMemo(()=>cleanSearch(query).split(/ +/).filter(Boolean),[query]);
   const filtered = useMemo(() => products.filter((p) => {
-    const q = norm(query.trim());
-    const okQ = !q || norm([p.name, p.gender, noteParts(p).join(" ")].join(" ")).includes(q);
+    if(house && p.house!==house)return false;
+    const text=indexById.get(p.id);
+    const okQ=words.every(w=>text.includes(w) || (w.startsWith("ال") && w.length>4 && text.includes(w.slice(2))));
     const pg = normalizeGender(p.gender);
     const okG = gender === "الكل" || pg === gender || pg === "للجنسين";
     const okN = noteSel.every((n) => noteParts(p).includes(n));
     return okQ && okG && okN;
-  }), [products, query, gender, noteSel]);
+  }), [products, words, gender, noteSel, house, indexById]);
 
-  const listSig = `${query}|${gender}|${noteSel.join(",")}|${sort}`;
+  const listSig = `${house}|${query}|${gender}|${noteSel.join(",")}|${sort}`;
   const sorted = useMemo(() => {
     const arr = [...filtered];
     if (sort === "asc") arr.sort((a, b) => a.price - b.price);
@@ -1599,7 +1713,7 @@ function App() {
     if (next[id] <= 0) delete next[id];
     return next;
   });
-  const resetFilters = () => { setQuery(""); setGender("الكل"); setNoteSel([]); };
+  const resetFilters = () => { setHouse(""); setSort("default"); setQuery(""); setGender("الكل"); setNoteSel([]); };
 
   async function startOrder(e) {
     e.preventDefault();
@@ -1720,6 +1834,8 @@ function App() {
   const waHref = `https://wa.me/${WA}`;
   const stInfo = trackOrder ? (STATUS_MAP[trackOrder.status] || { label: trackOrder.status || "قيد المتابعة", step: 0 }) : null;
 
+  const related=useMemo(()=>details?relatedPerfumes(details,products):[],[details,products]);
+  useEffect(()=>{if(detailSheetRef.current)detailSheetRef.current.scrollTop=0;setAdded(false)},[details?.id]);
   const currentDetailIndex = details ? products.findIndex((x) => x.id === details.id) : -1;
   const openRelativeDetail = (offset) => {
     if (!products.length) return;
@@ -1779,14 +1895,18 @@ function App() {
         <section className="collection-section" id="collection">
           <div className="section-heading reveal">
             <div><p className="eyebrow eyebrow-dark">التشكيلة الحالية</p><h2>اختر عطرك <span>من الاسم أو النفحة</span></h2></div>
-            <p className="section-intro">يُعرض كل عطر باسمه وسعره ونفحاته كما يقدمها المتجر.</p>
+            <p className="section-intro">ابحث بالعربي أو الإنجليزي، أو اختر دار العطر ونفحاتك المفضلة.</p>
           </div>
           <div className="collection-toolbar reveal">
             <label className="search-field">
               <Icon name="search" size={18} />
               <span className="sr-only">ابحث باسم العطر أو نفحاته</span>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث باسم العطر أو نفحاته" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="عطر، دار أو نفحة" type="search" />
             </label>
+            <select className="house-select" aria-label="دار العطر" value={house} onChange={e=>setHouse(e.target.value)}>
+              <option value="">كل الدور</option>
+              {houses.map(h=><option key={h} value={h}>{h}</option>)}
+            </select>
             <div className="gender-filters" role="group" aria-label="تصفية حسب النوع">
               {["الكل", "رجالي", "نسائي", "للجنسين"].map((item) => (
                 <button key={item} aria-pressed={gender === item} className={gender === item ? "filter-active" : ""} onClick={() => setGender(item)}>{item}</button>
@@ -1801,6 +1921,8 @@ function App() {
               ))}
             </div>
           </div>
+          {!!products.length && !words.length && !house && gender==="الكل" && !noteSel.length && sort==="default" &&
+            <Highlights products={products} open={setDetails}/>}
           <div className="catalog-meta">
             <span>{filtered.length} عطر</span>
             <div className="catalog-meta-actions">
@@ -2066,9 +2188,11 @@ function App() {
             </div>
             <div className="detail-image"><img src={imgOf(details)} alt={details.name} /></div>
             <div className="detail-copy">
-              <p className="eyebrow eyebrow-dark">{details.gender}</p>
+              <div className="detail-facts"><b dir="auto">{details.house}</b> · <span>{details.size}</span> · <span>{details.gender}</span></div>
               <h2 id="detail-title">{details.name}</h2>
               <strong className="detail-price">{fmt(details.price)} <small>د.ل</small></strong>
+              {details.description && <p className="detail-story">{details.description}</p>}
+              {!!noteParts(details).length && <p className="wear"><small>ترشيح سيليا حسب النفحات</small>{wearHint(details)}</p>}
               <NoteNetwork key={details.id} notes={details.notes} />
               <div className="detail-notes">
                 <h3>نفحات العطر</h3>
@@ -2076,6 +2200,7 @@ function App() {
               </div>
               <button type="button" className="button button-wide detail-add-button" onClick={(e) => { addToCart(details.id, detailSheetRef.current?.querySelector(".detail-image img") || e.currentTarget, details); setAdded(true); schedule(() => setAdded(false), 1500); }}>{added ? <>تمت الإضافة <Icon name="check" size={17} /></> : <>أضف للسلة <Icon name="plus" size={17} /></>}</button>
               <button type="button" className="copy-link" onClick={() => copyLink(details)}>نسخ رابط العطر <Icon name="link" size={16} /></button>
+              {!!related.length && <section className="related"><h3>عطور تشترك في النفحات</h3><MiniPerfumes items={related} open={setDetails} label="عطور مشابهة"/></section>}
             </div>
           </section>
         </div>
